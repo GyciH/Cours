@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>173 · Hops et Compute en pratique</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-8">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 173</b></div>
+<p class="rubrique">Le concept</p>
+<h1>Hops et Compute en pratique</h1>
+<p class="chapeau">Une même grappe de composants recopiée dans dix fichiers, et une correction à reporter dix fois. Hops règle ce problème : un composant qui exécute une autre définition, comme une fonction, sur la machine ou sur un serveur Rhino.Compute. C'est aussi la porte vers le calcul parallèle et les services écrits en Python.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>33</b>, <b>163</b></span>
+<span class="pastille">Exemples · <b>Hops, Rhino.Compute, Grasshopper</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Hops : un composant qui exécute une autre définition, ici ou sur un serveur</text>
+<rect fill="#fff" height="130" rx="6" stroke="#2B2F33" width="200" x="24" y="44"></rect>
+<text fill="#2B2F33" font-size="8.4" font-weight="700" text-anchor="middle" x="124" y="62">ta définition</text>
+<rect fill="#F4F1EA" height="50" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="80" x="84" y="84"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="124" y="106">Hops</text>
+<text class="mono" fill="#2B2F33" font-size="7.4" style="font-size:7.4px" text-anchor="middle" x="124" y="122">R → aire</text>
+<line stroke="#1565C0" stroke-width="1.4" x1="40" x2="84" y1="109" y2="109"></line><line stroke="#2E7D32" stroke-width="1.4" x1="164" x2="208" y1="109" y2="109"></line>
+<circle cx="80" cy="80" fill="#2E7D32" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="80" y="83.2">1</text>
+<line stroke="#7B1FA2" stroke-width="1.4" x1="228" x2="330" y1="96" y2="96"></line><polygon fill="#7B1FA2" points="330,96 323.6,98.7 323.6,93.3"></polygon>
+<text fill="#7B1FA2" font-size="7.4" text-anchor="middle" x="279" y="88">entrées (JSON)</text>
+<line stroke="#2E7D32" stroke-width="1.4" x1="330" x2="228" y1="124" y2="124"></line><polygon fill="#2E7D32" points="228,124 234.4,121.3 234.4,126.7"></polygon>
+<text fill="#2E7D32" font-size="7.4" text-anchor="middle" x="279" y="140">sorties (JSON)</text>
+<rect fill="#fff" height="130" rx="6" stroke="#7B1FA2" stroke-width="1.2" width="240" x="334" y="44"></rect>
+<text fill="#7B1FA2" font-size="8.4" font-weight="700" text-anchor="middle" x="454" y="62">Rhino.Compute</text>
+<text fill="#6B7378" font-size="7.4" text-anchor="middle" x="454" y="80">local (lancé par Hops) ou distant</text>
+<rect fill="#F4F1EA" height="66" rx="5" stroke="#6B7378" width="200" x="354" y="92"></rect>
+<text class="mono" fill="#1565C0" font-size="7.8" font-weight="700" style="font-size:7.8px" text-anchor="start" x="370" y="110">Get Number  R</text>
+<text class="mono" fill="#2B2F33" font-size="7.8" style="font-size:7.8px" text-anchor="start" x="370" y="128">Circle → Area</text>
+<text class="mono" fill="#2E7D32" font-size="7.8" font-weight="700" style="font-size:7.8px" text-anchor="start" x="370" y="146">Context Bake  aire</text>
+<circle cx="346" cy="92" fill="#1565C0" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="346" y="95.2">2</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Hops envoie ses entrées à Rhino.Compute, qui exécute une définition déclarant son interface par des Get et des Context Bake, puis renvoie les sorties. Le calcul peut être local ou distant, synchrone ou non, parallèle et mis en cache.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Ton bureau calcule les surfaces de plancher avec la même définition dans trente projets. Une règle change. Avec Hops, chaque projet appelle un seul fichier « surfaces.gh » : tu le corriges une fois, et tous les projets suivent au prochain calcul.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>préparer une définition appelable : entrées et sorties déclarées ;</li>
+<li>l'appeler avec Hops, en local puis à distance ;</li>
+<li>choisir entre synchrone, asynchrone, parallèle et cache ;</li>
+<li>savoir ce qu'un serveur de calcul exige.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    La définition appelée déclare son interface (Get… en entrée, Context Bake en sortie) ; Hops l'exécute par Rhino.Compute. On déporte ce qui est lourd ou partagé, on borne et protège le serveur, et on n'oublie pas que tout transite sérialisé.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 173 · Hops et Compute en pratique</div>
+</section>
+<!-- ============ PAGE 2 · L'INTERFACE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 173</b></div>
+<p class="rubrique">Schéma 1 · L'interface</p>
+<h2>Une définition appelable</h2>
+<p style="max-width:165mm">La définition appelée est un fichier .gh ordinaire. Ses entrées sont des composants Get (Get Number, Get Point, Get Geometry…) nommés ; ses sorties sont des Context Bake nommés. Ces noms deviennent les paramètres du composant Hops.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">La définition appelée déclare son interface : des Get en entrée, des Context Bake en sortie</text>
+<rect fill="#fff" height="34" rx="5" stroke="#1565C0" stroke-width="1.3" width="120" x="30" y="56"></rect>
+<text fill="#1565C0" font-size="8" font-weight="700" text-anchor="middle" x="90" y="71">Get Number</text>
+<text class="mono" fill="#2B2F33" font-size="7.2" style="font-size:7.2px" text-anchor="middle" x="90" y="84">nom : R</text>
+<line stroke="#6B7378" stroke-width="1" x1="150" x2="230" y1="73" y2="92"></line><polygon fill="#6B7378" points="230,92 223.1,93.2 224.4,87.9"></polygon>
+<rect fill="#fff" height="34" rx="5" stroke="#1565C0" stroke-width="1.3" width="120" x="30" y="102"></rect>
+<text fill="#1565C0" font-size="8" font-weight="700" text-anchor="middle" x="90" y="117">Get Point</text>
+<text class="mono" fill="#2B2F33" font-size="7.2" style="font-size:7.2px" text-anchor="middle" x="90" y="130">nom : centre</text>
+<line stroke="#6B7378" stroke-width="1" x1="150" x2="230" y1="119" y2="92"></line><polygon fill="#6B7378" points="230,92 224.8,96.6 223.0,91.5"></polygon>
+<rect fill="#F4F1EA" height="48" rx="6" stroke="#2B2F33" width="140" x="232" y="68"></rect>
+<text fill="#2B2F33" font-size="8.4" font-weight="700" text-anchor="middle" x="302" y="88">le calcul</text>
+<text fill="#6B7378" font-size="7.2" text-anchor="middle" x="302" y="104">composants ordinaires</text>
+<line stroke="#6B7378" stroke-width="1" x1="372" x2="440" y1="92" y2="92"></line><polygon fill="#6B7378" points="440,92 433.6,94.7 433.6,89.3"></polygon>
+<rect fill="#fff" height="40" rx="5" stroke="#2E7D32" stroke-width="1.3" width="130" x="442" y="72"></rect>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="middle" x="507" y="89">Context Bake</text>
+<text class="mono" fill="#2B2F33" font-size="7.2" style="font-size:7.2px" text-anchor="middle" x="507" y="103">nom : aire</text>
+<circle cx="24" cy="56" fill="#2E7D32" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="24" y="59.2">1</text>
+<circle cx="436" cy="72" fill="#1565C0" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="436" y="75.2">2</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="160">Les noms deviennent les entrées et sorties du composant Hops, dans l'ordre d'affichage.</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="178">Tout ce qui n'est pas relié à un Context Bake ne revient pas.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Repère · la définition « aire.gh »</span>Get Number     nom R, valeur par défaut 10      entrée
+Circle         plan XY, rayon R                  calcul
+Area           aire du cercle                    calcul
+Context Bake   nom aire                          sortie
+# hors de Hops, la définition s'ouvre et se teste avec ses valeurs par défaut</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Tester seul</h3>
+<p>Les Get ont une valeur par défaut : on ouvre la définition et on la vérifie comme un fichier ordinaire avant de l'appeler.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Ce qui revient</h3>
+<p>Seul ce qui est relié à un Context Bake revient. Un aperçu, un panneau ou une cuisson ne quittent pas le serveur.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Utiliser dans la définition appelée un plugin installé sur ton poste mais pas sur le serveur. En local tout marche ; à distance, le composant manque et l'appel échoue.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 173 · Hops et Compute en pratique</div>
+</section>
+<!-- ============ PAGE 3 · LES RÉGLAGES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 173</b></div>
+<p class="rubrique">Schéma 2 · Les réglages</p>
+<h2>Synchrone, asynchrone, parallèle, cache</h2>
+<p style="max-width:165mm">Par défaut, Hops attend la réponse : le canvas se fige pendant le calcul. En asynchrone, Grasshopper reste réactif et le résultat arrive après. Le calcul parallèle lance plusieurs Compute locaux, et le cache évite de recalculer une entrée déjà vue.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Quatre réglages qui changent le comportement de Hops</text>
+<rect fill="#fff" height="140" rx="6" stroke="#1565C0" stroke-width="1.3" width="136" x="16" y="44"></rect>
+<text fill="#1565C0" font-size="9" font-weight="700" text-anchor="middle" x="84" y="70">Synchrone</text>
+<line stroke="#6B7378" stroke-width=".6" x1="28" x2="140" y1="82" y2="82"></line>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="84" y="110">Grasshopper attend la réponse</text>
+<text fill="#6B7378" font-size="7.4" text-anchor="middle" x="84" y="150">défaut : simple, bloquant</text>
+<rect fill="#fff" height="140" rx="6" stroke="#2E7D32" stroke-width="1.3" width="136" x="162" y="44"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="230" y="70">Asynchrone</text>
+<line stroke="#6B7378" stroke-width=".6" x1="174" x2="286" y1="82" y2="82"></line>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="230" y="110">le canvas reste réactif</text>
+<text fill="#6B7378" font-size="7.4" text-anchor="middle" x="230" y="150">le résultat arrive après</text>
+<rect fill="#fff" height="140" rx="6" stroke="#E65100" stroke-width="1.3" width="136" x="308" y="44"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="376" y="70">Parallèle</text>
+<line stroke="#6B7378" stroke-width=".6" x1="320" x2="432" y1="82" y2="82"></line>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="376" y="110">plusieurs Compute locaux</text>
+<text fill="#6B7378" font-size="7.4" text-anchor="middle" x="376" y="150">une branche par processus</text>
+<rect fill="#fff" height="140" rx="6" stroke="#7B1FA2" stroke-width="1.3" width="136" x="454" y="44"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="522" y="70">Cache</text>
+<line stroke="#6B7378" stroke-width=".6" x1="466" x2="578" y1="82" y2="82"></line>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="522" y="110">même entrée, même réponse</text>
+<text fill="#6B7378" font-size="7.4" text-anchor="middle" x="522" y="150">pas de second calcul</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Repère · le menu contextuel de Hops</span>Path…              le fichier ou l'adresse appelée
+Asynchronous        ne pas bloquer le canvas
+Parallel Computing  plusieurs processus, une branche chacun
+Cache In Memory     garder les réponses déjà calculées
+Cache On Server     laisser le serveur les garder</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Le coût du transport</h3>
+<p>Chaque appel sérialise les entrées et les sorties. Pour une tâche minuscule, le transport coûte plus que le calcul : on déporte ce qui est lourd.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Les arbres</h3>
+<p>Avec un arbre en entrée, Hops appelle la définition par branche. C'est là que le calcul parallèle gagne.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Passer en parallèle un appel qui ne reçoit qu'une valeur. Les processus démarrent pour rien, et le premier calcul est plus lent qu'en synchrone.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 173 · Hops et Compute en pratique</div>
+</section>
+<!-- ============ PAGE 4 · LE SERVEUR ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 173</b></div>
+<p class="rubrique">Schéma 3 · Le serveur</p>
+<h2>Local, distant, ou un autre langage</h2>
+<p style="max-width:165mm">Le chemin de Hops peut être un fichier, résolu par un Rhino.Compute local que Hops lance seul, ou l'adresse d'un serveur Compute distant. Il peut aussi viser un service Python (ghhops-server) qui répond avec le même protocole.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Le chemin d'un composant Hops : un fichier, une adresse, ou un service écrit dans un autre langage</text>
+<rect fill="#fff" height="36" rx="5" stroke="#2E7D32" stroke-width="1.2" width="552" x="24" y="46"></rect>
+<circle cx="40" cy="64" fill="#2E7D32" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="40" y="67.2">1</text>
+<text class="mono" fill="#2E7D32" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="56" y="68">D:\outils\aire.gh</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="250" y="68">un fichier local, résolu par le Compute lancé par Hops</text>
+<rect fill="#fff" height="36" rx="5" stroke="#1565C0" stroke-width="1.2" width="552" x="24" y="90"></rect>
+<circle cx="40" cy="108" fill="#1565C0" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="40" y="111.2">2</text>
+<text class="mono" fill="#1565C0" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="56" y="112">http://serveur:6500/…</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="250" y="112">une définition servie par un Rhino.Compute distant</text>
+<rect fill="#fff" height="36" rx="5" stroke="#E65100" stroke-width="1.2" width="552" x="24" y="134"></rect>
+<circle cx="40" cy="152" fill="#7B1FA2" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="40" y="155.2">3</text>
+<text class="mono" fill="#E65100" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="56" y="156">http://localhost:5000/aire</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="250" y="156">un service Python (ghhops-server) qui répond comme une définition</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · Python, un service appelable par Hops</span>from flask import Flask
+import ghhops_server as hs
+app = Flask(__name__); hops = hs.Hops(app)
+@hops.component("/aire", name="Aire", inputs=[hs.HopsNumber("R")],
+               outputs=[hs.HopsNumber("aire")])
+def aire(R): return 3.14159 * R * R
+app.run()    # Hops : Path = http://localhost:5000/aire</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Protéger le serveur</h3>
+<p>Un Compute joignable exécute ce qu'on lui envoie : clé d'accès (en-tête RhinoComputeKey), réseau restreint, et licences adaptées.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Le cours 33</h3>
+<p>Le même serveur répond aussi à un site web : le cours 33 montre l'appel REST que Hops fait pour toi.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Exposer un Rhino.Compute sur Internet sans clé ni filtrage. N'importe qui peut lui faire exécuter des définitions et occuper la machine.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 173 · Hops et Compute en pratique</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 173</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Une fonction Grasshopper</h2>
+<p style="max-width:165mm; font-size:9pt">Tu écris une petite définition appelable, tu l'appelles avec Hops depuis un autre fichier, puis tu testes l'asynchrone et le cache.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Nouveau fichier : <span class="cmd">Get Number</span> nommé R (défaut 10), un <span class="cmd">Circle</span> de rayon R, son <span class="cmd">Area</span>.</li>
+<li>Relie l'aire à un <span class="cmd">Context Bake</span> nommé aire, puis enregistre sous aire.gh.</li>
+<li>Dans un second fichier, pose un composant <span class="cmd">Hops</span> (paquet Hops installé par PackageManager).</li>
+<li>Clic droit sur Hops, <span class="cmd">Path…</span>, choisis aire.gh : l'entrée R et la sortie aire apparaissent.</li>
+<li>Branche un slider de 1 à 50 sur R et un <span class="cmd">Panel</span> sur aire.</li>
+<li>Coche <span class="cmd">Asynchronous</span>, puis <span class="cmd">Cache In Memory</span>, et refais varier le slider.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        Le composant Hops prend la forme de la définition : une entrée <b>R</b>, une sortie <b>aire</b>. Le panneau affiche π R². Le premier calcul prend un instant (démarrage du Compute local) ; ensuite les réponses sont <b>rapides</b>, et instantanées pour une valeur déjà vue avec le cache.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Donne à la définition une seconde entrée, une liste de rayons, et une seconde sortie, le périmètre. Que se passe-t-il si tu envoies un arbre de rayons ?
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">Le serveur web de Magpie appelle Rhino.Compute comme Hops le fait : un POST borné dans le temps, avec la définition et la clé d'accès.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">magpie/web/compute-proxy.mjs</span></div>
+<div class="l k1"><span class="n">255</span>// Seul point d'appel à Compute, toujours borné …<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">259</span>const timeoutId = setTimeout(() =&gt; …abort(), …);<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">261</span>const response = await fetch(`…/grasshopper`, {<span class="rep r2">2</span></div>
+<div class="l k3"><span class="n">263</span>  headers: { …, RhinoComputeKey: … },<span class="rep r3">3</span></div>
+<div class="l k2"><span class="n">264</span>  body: JSON.stringify({ algo: …, values: [] }),<span class="rep r2">2</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>Borner</b>Un Compute figé ne bloque pas.</li>
+<li><span class="rep r2">2</span><b>L'appel</b>La définition et ses valeurs.</li>
+<li><span class="rep r3">3</span><b>La clé</b>Le serveur est protégé.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ Modifier aire.gh change le résultat au prochain calcul.</li>
+<li style="margin-bottom:1.6mm">☐ L'aire vaut π R² pour plusieurs valeurs.</li>
+<li style="margin-bottom:1.6mm">☐ En asynchrone, le canvas reste manipulable.</li>
+<li style="margin-bottom:1.6mm">☐ Revenir à une valeur déjà vue répond aussitôt.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 173 · Hops et Compute en pratique</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 173</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Hops exécute une autre définition comme une fonction, par Rhino.Compute, local ou distant. La définition appelée déclare ses entrées par des Get et ses sorties par des Context Bake ; les noms deviennent les paramètres. Asynchrone, parallèle et cache règlent le comportement ; un service Python peut répondre avec le même protocole. On déporte ce qui est lourd ou partagé, et on protège le serveur.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">Ajoute un Get Number nommé rayons en accès liste (clic droit, Access), et un second Context Bake nommé perimetre relié à Length. Rouvre le Path dans Hops pour qu'il relise l'interface. Avec un arbre en entrée, Hops appelle la définition une fois par branche et rend un arbre de même structure : c'est le cas où Parallel Computing devient utile.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">Get Number  Get Point  …</td><td>déclarer une entrée</td><td>définition appelée</td></tr>
+<tr><td class="c">Context Bake</td><td>déclarer une sortie</td><td>définition appelée</td></tr>
+<tr><td class="c">Hops → Path…</td><td>choisir le fichier ou l'adresse</td><td>définition appelante</td></tr>
+<tr><td class="c">Asynchronous  Parallel</td><td>ne pas bloquer, répartir</td><td>calculs lourds, arbres</td></tr>
+<tr><td class="c">Cache In Memory</td><td>réutiliser les réponses</td><td>entrées qui reviennent</td></tr>
+<tr><td class="c">ghhops-server</td><td>un service Python appelable</td><td>bibliothèques Python</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Hops</dt><dd>Composant Grasshopper qui exécute une définition ou un service distant.</dd>
+<dt>Rhino.Compute</dt><dd>Serveur qui exécute RhinoCommon et Grasshopper sans interface.</dd>
+<dt>Context Bake</dt><dd>Composant qui déclare une sortie d'une définition appelable.</dd>
+<dt>Asynchrone</dt><dd>Qui ne bloque pas l'appelant pendant le calcul.</dd>
+<dt>Sérialiser</dt><dd>Transformer des données en texte pour les transmettre.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · la fiche récap de la partie 8. Le guide « Hops » de McNeel (developer.rhino3d.com) et le dépôt mcneel/compute.rhino3d sur GitHub.</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : fiche récap de la partie 8</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 173 · Hops et Compute en pratique</div>
+</section>
+</body>
+</html>
