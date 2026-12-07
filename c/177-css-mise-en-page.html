@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>177 · CSS : mettre en page</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-8">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8B</b> · Le navigateur de l'intérieur</span><b>Cours 177</b></div>
+<p class="rubrique">Le concept</p>
+<h1>CSS : mettre en page</h1>
+<p class="chapeau">Un développeur C# aborde souvent CSS par essais et erreurs, à coups de marges et de positions absolues. Trois outils suffisent pourtant à presque tout : le flux, Flexbox pour une dimension, Grid pour deux. Bien choisis, ils donnent des pages qui s'adaptent seules à l'écran.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>122</b>, <b>31</b></span>
+<span class="pastille">Exemples · <b>Flexbox, Grid, media queries</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Mettre en page en CSS : le flux, puis une dimension, puis deux</text>
+<rect fill="#fff" height="120" rx="6" stroke="#1565C0" stroke-width="1.4" width="176" x="24" y="40"></rect>
+<text fill="#1565C0" font-size="9" font-weight="700" text-anchor="middle" x="112" y="58">Le flux</text>
+<circle cx="32" cy="40" fill="#2E7D32" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="32" y="43.2">1</text>
+<rect fill="#1565C0" height="12" opacity=".25" width="136" x="44" y="68"></rect>
+<rect fill="#1565C0" height="12" opacity=".25" width="106" x="44" y="86"></rect>
+<rect fill="#1565C0" height="12" opacity=".25" width="76" x="44" y="104"></rect>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="112" y="132">les boîtes s'empilent</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="112" y="146">dans l'ordre du HTML</text>
+<rect fill="#fff" height="120" rx="6" stroke="#E65100" stroke-width="1.4" width="176" x="216" y="40"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="304" y="58">Flexbox</text>
+<circle cx="224" cy="40" fill="#1565C0" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="224" y="43.2">2</text>
+<rect fill="#E65100" height="40" opacity=".3" width="30" x="236" y="70"></rect>
+<rect fill="#E65100" height="40" opacity=".3" width="66" x="271" y="70"></rect>
+<rect fill="#E65100" height="40" opacity=".3" width="30" x="342" y="70"></rect>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="304" y="132">une rangée ou une colonne</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="304" y="146">qui se partage la place</text>
+<rect fill="#fff" height="120" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="176" x="408" y="40"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="496" y="58">Grid</text>
+<circle cx="416" cy="40" fill="#7B1FA2" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="416" y="43.2">3</text>
+<rect fill="#7B1FA2" height="19" opacity=".3" width="42" x="428" y="68"></rect>
+<rect fill="#7B1FA2" height="19" opacity=".3" width="42" x="475" y="68"></rect>
+<rect fill="#7B1FA2" height="19" opacity=".3" width="42" x="522" y="68"></rect>
+<rect fill="#7B1FA2" height="19" opacity=".3" width="42" x="428" y="92"></rect>
+<rect fill="#7B1FA2" height="19" opacity=".3" width="42" x="475" y="92"></rect>
+<rect fill="#7B1FA2" height="19" opacity=".3" width="42" x="522" y="92"></rect>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="496" y="132">lignes et colonnes</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="496" y="146">à la fois</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="184">On choisit l'outil d'après la forme du contenu, pas d'après une habitude.</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Une mise en page CSS se construit en choisissant pour chaque conteneur le bon modèle : le flux pour empiler, Flexbox pour répartir une rangée ou une colonne, Grid pour aligner lignes et colonnes ; les écarts se règlent sur le parent, et la page s'adapte par des grilles souples et quelques requêtes média.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Ton tableau de bord en React est parfait sur ton écran de 27 pouces. Sur un portable, les cartes se chevauchent ; sur téléphone, il faut défiler de côté. Des largeurs fixes et des marges posées une à une en sont la cause. Repensé en Flexbox et Grid, il passe de trois colonnes à une sans une ligne de code en plus par appareil.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>lire une page comme des boîtes dans un flux ;</li>
+<li>répartir une rangée avec Flexbox ;</li>
+<li>aligner lignes et colonnes avec Grid ;</li>
+<li>adapter la page à la largeur de l'écran.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    Flux pour empiler, Flexbox pour une dimension, Grid pour deux. Les écarts se règlent avec gap sur le parent, les largeurs incluent padding et bordure (border-box). Une grille repeat(auto-fit, minmax(…)) et min-width: 0 sur les enfants flexibles évitent la plupart des débordements.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 177 · CSS : mettre en page</div>
+</section>
+<!-- ============ PAGE 2 · LES BOÎTES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8B</b> · Le navigateur de l'intérieur</span><b>Cours 177</b></div>
+<p class="rubrique">Schéma 1 · Les boîtes</p>
+<h2>Le modèle de boîte et le flux</h2>
+<p style="max-width:165mm">Chaque élément est une boîte : son contenu, une marge intérieure (padding), une bordure, une marge extérieure (margin). Sans autre consigne, les boîtes de bloc s'empilent dans l'ordre du HTML : c'est le flux normal.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Chaque élément est une boîte : contenu, marge intérieure, bordure, marge extérieure</text>
+<rect fill="none" height="140" stroke="#6B7378" stroke-dasharray="4 3" stroke-width="1.2" width="240" x="60" y="40"></rect>
+<text class="mono" fill="#6B7378" font-size="7.4" style="font-size:7.4px" text-anchor="start" x="66" y="52">margin</text>
+<rect fill="none" height="108" stroke="#2B2F33" stroke-width="1.2" width="208" x="76" y="56"></rect>
+<text class="mono" fill="#2B2F33" font-size="7.4" style="font-size:7.4px" text-anchor="start" x="82" y="68">border</text>
+<rect fill="none" height="48" stroke="#1565C0" stroke-width="1.2" width="148" x="106" y="86"></rect>
+<text class="mono" fill="#1565C0" font-size="7.4" style="font-size:7.4px" text-anchor="start" x="112" y="98">contenu</text>
+<text class="mono" fill="#E65100" font-size="7.4" style="font-size:7.4px" text-anchor="start" x="82" y="82">padding</text>
+<text class="mono" fill="#E65100" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="340" y="62">box-sizing: border-box</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="340" y="78">la largeur donnée inclut padding et bordure</text>
+<text class="mono" fill="#7B1FA2" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="340" y="106">gap</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="340" y="122">l'écart entre voisins, porté par le parent</text>
+<text fill="#C62828" font-size="8.4" font-weight="700" text-anchor="start" x="340" y="150">marges verticales</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="340" y="166">dans le flux, deux marges voisines fusionnent</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une base saine</span>*, *::before, *::after {
+  box-sizing: border-box;  /* largeur = tout compris */
+}
+.pile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;               /* écart porté par le parent */
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>border-box</h3>
+<p>Par défaut, padding et bordure s'ajoutent à la largeur annoncée. Avec border-box, une boîte de 300 px occupe 300 px, ce qui rend les calculs prévisibles.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>gap plutôt que margin</h3>
+<p>Des marges posées sur chaque enfant se doublent entre voisins ou fusionnent verticalement. Un gap sur le parent espace régulièrement, sans cas particulier.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Placer les éléments avec position: absolute et des coordonnées. La page semble juste à une largeur, puis tout se chevauche dès que le texte ou l'écran change : les boîtes sont sorties du flux.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 177 · CSS : mettre en page</div>
+</section>
+<!-- ============ PAGE 3 · FLEXBOX ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8B</b> · Le navigateur de l'intérieur</span><b>Cours 177</b></div>
+<p class="rubrique">Schéma 2 · Flexbox</p>
+<h2>Répartir une rangée ou une colonne</h2>
+<p style="max-width:165mm">Avec display: flex, les enfants se rangent sur un axe principal (une ligne ou une colonne). justify-content les répartit le long de cet axe, align-items les aligne sur l'axe secondaire, et flex: 1 donne à un enfant la place restante.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Flexbox : un axe principal, un axe secondaire, et des enfants qui se partagent la place</text>
+<rect fill="#fff" height="80" rx="4" stroke="#2B2F33" width="320" x="30" y="46"></rect>
+<rect fill="#1565C0" height="48" opacity=".28" width="60" x="40" y="62"></rect>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="middle" x="70.0" y="90">logo</text>
+<rect fill="#E65100" height="48" opacity=".28" width="176" x="108" y="62"></rect>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="middle" x="196.0" y="90">flex: 1</text>
+<rect fill="#1565C0" height="48" opacity=".28" width="48" x="292" y="62"></rect>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="middle" x="316.0" y="90">menu</text>
+<line stroke="#E65100" stroke-width="1.2" x1="40" x2="340" y1="140" y2="140"></line><polygon fill="#E65100" points="340,140 333.6,142.7 333.6,137.3"></polygon>
+<text fill="#E65100" font-size="7.6" font-weight="700" text-anchor="middle" x="190" y="156">axe principal : justify-content</text>
+<line stroke="#7B1FA2" stroke-width="1.2" x1="366" x2="366" y1="50" y2="122"></line><polygon fill="#7B1FA2" points="366,122 363.3,115.6 368.7,115.6"></polygon>
+<text fill="#7B1FA2" font-size="7.6" font-weight="700" text-anchor="start" x="376" y="90">align-items</text>
+<text class="mono" fill="#E65100" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="440" y="62">flex: 1</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="440" y="76">prend la place restante</text>
+<text class="mono" fill="#C62828" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="440" y="104">min-width: 0</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="440" y="118">autorise à rétrécir</text>
+<text class="mono" fill="#1565C0" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="440" y="146">flex-wrap</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="440" y="160">passe à la ligne</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une barre d'en-tête</span>.entete {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.entete .titre {
+  flex: 1;        /* prend la place restante */
+  min-width: 0;   /* et accepte de rétrécir */
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>La place restante</h3>
+<p>flex: 1 répartit l'espace libre : le titre s'étire, le logo et le menu gardent leur taille. Deux enfants en flex: 1 se partagent l'espace à égalité.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Rétrécir</h3>
+<p>Par défaut, un enfant flexible ne descend pas sous la largeur de son contenu. min-width: 0 l'y autorise, et un texte long peut alors se couper ou s'abréger.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Oublier min-width: 0 sur l'enfant qui contient un texte long ou un bloc de code. Il pousse son parent, puis toute la page, plus large que l'écran.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 177 · CSS : mettre en page</div>
+</section>
+<!-- ============ PAGE 4 · GRID ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8B</b> · Le navigateur de l'intérieur</span><b>Cours 177</b></div>
+<p class="rubrique">Schéma 3 · Grid</p>
+<h2>Lignes, colonnes et adaptation</h2>
+<p style="max-width:165mm">Avec display: grid, on décrit des colonnes et des lignes ; les enfants s'y placent. L'unité fr partage l'espace libre, et repeat(auto-fit, minmax(…)) crée autant de colonnes que la largeur en permet. Les requêtes média traitent le reste.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Une grille qui s'adapte seule : autant de colonnes que la largeur en permet</text>
+<rect fill="#fff" height="104" rx="4" stroke="#2B2F33" width="230" x="24" y="44"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="68.7" x="30.0" y="52"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="68.7" x="104.7" y="52"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="68.7" x="179.3" y="52"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="68.7" x="30.0" y="98"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="68.7" x="104.7" y="98"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="68.7" x="179.3" y="98"></rect>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="139.0" y="164">écran large : 3 colonnes</text>
+<rect fill="#fff" height="104" rx="4" stroke="#2B2F33" width="160" x="284" y="44"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="71.0" x="290.0" y="52"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="71.0" x="367.0" y="52"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="71.0" x="290.0" y="98"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="71.0" x="367.0" y="98"></rect>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="364.0" y="164">tablette : 2</text>
+<rect fill="#fff" height="104" rx="4" stroke="#2B2F33" width="90" x="474" y="44"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="78.0" x="480.0" y="52"></rect>
+<rect fill="#7B1FA2" height="40" opacity=".28" width="78.0" x="480.0" y="98"></rect>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="519.0" y="164">téléphone : 1</text>
+<text class="mono" fill="#7B1FA2" font-size="8" font-weight="700" style="font-size:8px" text-anchor="middle" x="300" y="186">grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · des cartes adaptatives</span>.cartes {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .aside { display: none; }
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>auto-fit et minmax</h3>
+<p>Chaque colonne mesure au moins 240 px et au plus une part égale : sur un écran large, trois colonnes ; sur un téléphone, une. Aucune règle par appareil.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Requête média</h3>
+<p>Elle applique des règles sous condition, souvent une largeur : masquer un panneau secondaire, passer une barre en colonne. On en garde peu, aux vrais points de rupture.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Écrire une requête média par modèle d'appareil, avec des largeurs fixes dans chacune. La liste ne finit jamais, et l'écran suivant tombe entre deux règles.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 177 · CSS : mettre en page</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8B</b> · Le navigateur de l'intérieur</span><b>Cours 177</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Un tableau de bord qui s'adapte</h2>
+<p style="max-width:165mm; font-size:9pt">Tu construis la mise en page d'un tableau de bord : un en-tête, un panneau latéral et une grille de cartes, qui passe de l'écran large au téléphone sans défilement horizontal.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Écris un HTML avec un en-tête (logo, titre, menu), un panneau latéral et une zone principale de huit cartes.</li>
+<li>Ajoute la règle <span class="cmd">box-sizing: border-box</span> pour tous les éléments.</li>
+<li>Mets l'en-tête en <span class="cmd">display: flex</span> avec un gap, et donne au titre <span class="cmd">flex: 1</span> et <span class="cmd">min-width: 0</span>.</li>
+<li>Place le panneau et la zone principale dans une grille de deux colonnes : <span class="cmd">220px 1fr</span>.</li>
+<li>Range les cartes dans une grille <span class="cmd">repeat(auto-fit, minmax(240px, 1fr))</span>.</li>
+<li>Ajoute une requête média qui, sous 640 px, passe la grille principale à une seule colonne. Teste dans les outils de développement en mode appareil (cours 126).</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        Sur un écran large, les cartes forment <b>trois colonnes ou plus</b> à côté du panneau. En réduisant la fenêtre, elles passent à deux puis une colonne sans chevauchement, le panneau passe au-dessus, et la page ne défile <b>jamais de côté</b>, même avec un titre très long.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Une carte contient une longue ligne de code dans un bloc pre, et elle élargit toute la grille sur téléphone. Explique pourquoi et comment la contenir.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">L'interface web de Magpie pose sa page en Flexbox, range son bilan de fin d'exercice dans une grille auto-fit et simplifie l'en-tête sous 640 px.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">magpie/web/src/styles.css</span></div>
+<div class="l k1"><span class="n">59</span>display: flex;<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">60</span>flex-direction: column;<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">66</span>flex: 1;<span class="rep r2">2</span></div>
+<div class="l k3"><span class="n">466</span>@media (max-width: 640px) {<span class="rep r3">3</span></div>
+<div class="l k3"><span class="n">842</span>grid-template-columns: repeat(auto-fit, …);<span class="rep r3">3</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>La page en colonne</b>En-tête puis le reste.</li>
+<li><span class="rep r2">2</span><b>La place restante</b>Pour le canvas.</li>
+<li><span class="rep r3">3</span><b>S'adapter</b>Requête média, auto-fit.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ Aucun élément n'a de position absolute pour la mise en page.</li>
+<li style="margin-bottom:1.6mm">☐ Les écarts sont réglés par gap, pas par des marges sur les cartes.</li>
+<li style="margin-bottom:1.6mm">☐ Un titre très long s'abrège au lieu d'élargir la page.</li>
+<li style="margin-bottom:1.6mm">☐ À 360 px de large, pas de barre de défilement horizontale.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 177 · CSS : mettre en page</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8B</b> · Le navigateur de l'intérieur</span><b>Cours 177</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Une mise en page CSS se construit avec trois outils : le flux, qui empile les boîtes ; Flexbox, qui répartit une rangée ou une colonne (flex: 1 pour la place restante, min-width: 0 pour rétrécir) ; Grid, qui aligne lignes et colonnes (fr, repeat(auto-fit, minmax(…))). border-box et gap rendent les tailles prévisibles ; quelques requêtes média règlent les vrais points de rupture.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">Le bloc pre ne coupe pas ses lignes, et un enfant de grille ou de flex ne descend pas sous la taille de son contenu. On donne min-width: 0 à la carte pour qu'elle accepte de rétrécir, et overflow-x: auto au bloc pre : la ligne défile dans son cadre au lieu d'élargir la page.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">box-sizing: border-box</td><td>largeur tout compris</td><td>base de toute feuille</td></tr>
+<tr><td class="c">gap</td><td>écart entre enfants</td><td>sur le parent flex ou grid</td></tr>
+<tr><td class="c">display: flex</td><td>une rangée ou une colonne</td><td>barres, piles</td></tr>
+<tr><td class="c">flex: 1 ; min-width: 0</td><td>prendre la place, rétrécir</td><td>l'enfant principal</td></tr>
+<tr><td class="c">repeat(auto-fit, minmax())</td><td>colonnes selon la largeur</td><td>listes de cartes</td></tr>
+<tr><td class="c">@media (max-width: …)</td><td>règles sous condition</td><td>vrais points de rupture</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Flux normal</dt><dd>La disposition par défaut, dans l'ordre du document.</dd>
+<dt>Modèle de boîte</dt><dd>Contenu, padding, bordure, marge.</dd>
+<dt>Axe principal</dt><dd>La direction dans laquelle Flexbox range les enfants.</dd>
+<dt>fr</dt><dd>Une part de l'espace libre d'une grille.</dd>
+<dt>Requête média</dt><dd>Un bloc de règles appliqué sous condition.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · les guides Flexbox et Grid de MDN Web Docs (developer.mozilla.org).</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : cours 33</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 177 · CSS : mettre en page</div>
+</section>
+</body>
+</html>

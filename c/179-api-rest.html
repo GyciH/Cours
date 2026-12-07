@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>179 · Concevoir une API REST</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-8">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 179</b></div>
+<p class="rubrique">Le concept</p>
+<h1>Concevoir une API REST</h1>
+<p class="chapeau">Une API web est un contrat entre un serveur et ses clients : une interface React, un script, une autre application. Le style REST donne à ce contrat une forme que tout le monde lit : des ressources nommées par des adresses, des verbes HTTP, des statuts qui disent l'issue.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>33</b>, <b>70</b></span>
+<span class="pastille">Exemples · <b>HTTP, statuts, JSON, OpenAPI</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Une API REST : des ressources nommées par des adresses, manipulées par des verbes HTTP</text>
+<rect fill="#fff" height="100" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="250" x="24" y="46"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="149" y="64">Requête</text>
+<text class="mono" fill="#7B1FA2" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="38" y="86">GET /api/exercices/42</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="38" y="104">Accept: application/json</text>
+<text class="mono" fill="#6B7378" font-size="8" style="font-size:8px" text-anchor="start" x="38" y="122">(pas de corps)</text>
+<rect fill="#fff" height="100" rx="6" stroke="#2E7D32" stroke-width="1.4" width="250" x="326" y="46"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="451" y="64">Réponse</text>
+<text class="mono" fill="#2E7D32" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="340" y="86">200 OK</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="340" y="104">Content-Type: application/json</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="340" y="122">{ "id": 42, "titre": "…" }</text>
+<line stroke="#6B7378" stroke-width="1.2" x1="274" x2="326" y1="90" y2="90"></line><polygon fill="#6B7378" points="326,90 319.6,92.7 319.6,87.3"></polygon>
+<line stroke="#6B7378" stroke-width="1.2" x1="326" x2="274" y1="112" y2="112"></line><polygon fill="#6B7378" points="274,112 280.4,109.3 280.4,114.7"></polygon>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="170">Le verbe dit l'action, l'adresse dit la ressource, le statut dit l'issue.</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="186">Sans état : chaque requête porte tout ce qu'il faut pour être comprise.</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Concevoir une API REST, c'est nommer des ressources par des adresses, choisir pour chaque action le verbe HTTP qui en dit la nature (sûr, idempotent), répondre avec le statut qui dit à qui est la faute et un corps d'erreur stable, puis faire évoluer ce contrat sans casser les clients.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Ton serveur expose /getExercices, /saveExercice et /deleteExo, toujours en POST, toujours avec un statut 200, même quand rien ne marche ; l'interface lit le texte du message pour deviner s'il y a eu une erreur. Repensée en ressources, verbes et statuts, l'API se lit sans documentation et ses erreurs se traitent par programme.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>nommer des ressources et choisir les verbes ;</li>
+<li>répondre avec le bon statut ;</li>
+<li>renvoyer des erreurs stables et discrètes ;</li>
+<li>faire évoluer l'API sans casser.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    L'adresse nomme la ressource, le verbe dit l'action (GET sûr ; PUT et DELETE idempotents ; POST ni l'un ni l'autre), le statut dit l'issue : 2xx réussi, 4xx à corriger par le client, 5xx côté serveur. Le corps d'erreur garde la forme { code, message } et ne révèle rien d'interne. On ajoute, on ne retire pas.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 179 · Concevoir une API REST</div>
+</section>
+<!-- ============ PAGE 2 · LES VERBES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 179</b></div>
+<p class="rubrique">Schéma 1 · Les verbes</p>
+<h2>Des ressources et des verbes</h2>
+<p style="max-width:165mm">Une ressource est un nom au pluriel, et chaque élément a son adresse : /exercices, /exercices/42. La méthode HTTP dit l'action. GET lit sans rien changer ; PUT remplace et DELETE supprime, de façon idempotente ; POST crée, et deux envois créent deux éléments.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Les verbes : sûrs (ne changent rien), idempotents (répéter = faire une fois)</text>
+<text class="mono" fill="#2E7D32" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="40" y="48">GET</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="110" y="48">/exercices</text>
+<text fill="#2B2F33" font-size="8" text-anchor="start" x="260" y="48">lire la liste</text>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="start" x="420" y="48">sûr</text>
+<text class="mono" fill="#2E7D32" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="40" y="70">GET</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="110" y="70">/exercices/42</text>
+<text fill="#2B2F33" font-size="8" text-anchor="start" x="260" y="70">lire un élément</text>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="start" x="420" y="70">sûr</text>
+<text class="mono" fill="#C62828" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="40" y="92">POST</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="110" y="92">/exercices</text>
+<text fill="#2B2F33" font-size="8" text-anchor="start" x="260" y="92">créer</text>
+<text fill="#C62828" font-size="8" font-weight="700" text-anchor="start" x="420" y="92">ni l'un ni l'autre</text>
+<text class="mono" fill="#E65100" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="40" y="114">PUT</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="110" y="114">/exercices/42</text>
+<text fill="#2B2F33" font-size="8" text-anchor="start" x="260" y="114">remplacer</text>
+<text fill="#E65100" font-size="8" font-weight="700" text-anchor="start" x="420" y="114">idempotent</text>
+<text class="mono" fill="#7B1FA2" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="40" y="136">PATCH</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="110" y="136">/exercices/42</text>
+<text fill="#2B2F33" font-size="8" text-anchor="start" x="260" y="136">modifier en partie</text>
+<text fill="#7B1FA2" font-size="8" font-weight="700" text-anchor="start" x="420" y="136">selon le cas</text>
+<text class="mono" fill="#E65100" font-size="8.4" font-weight="700" style="font-size:8.4px" text-anchor="start" x="40" y="158">DELETE</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="110" y="158">/exercices/42</text>
+<text fill="#2B2F33" font-size="8" text-anchor="start" x="260" y="158">supprimer</text>
+<text fill="#E65100" font-size="8" font-weight="700" text-anchor="start" x="420" y="158">idempotent</text>
+<line stroke="#6B7378" stroke-width=".6" x1="30" x2="570" y1="170" y2="170"></line>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="186">Un réseau qui coupe peut faire rejouer une requête : idempotent veut dire sans dégât.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une ressource, cinq routes</span>GET    /api/exercices          → 200 et la liste
+GET    /api/exercices/42       → 200, ou 404
+POST   /api/exercices          → 201, Location: …/43
+PUT    /api/exercices/42       → 200 (remplacé)
+DELETE /api/exercices/42       → 204 (sans corps)</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Des noms, pas des verbes</h3>
+<p>/exercices/42 avec DELETE plutôt que /deleteExercice?id=42 : la même adresse sert à lire, modifier et supprimer, et la méthode dit laquelle.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Les actions métier</h3>
+<p>Tout ne se réduit pas à créer ou lire. Une action comme « soumettre une réponse » devient une ressource : POST /api/soumissions crée une soumission.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Lire avec POST ou modifier avec GET. Un GET qui supprime peut être déclenché par un simple lien, un robot d'indexation ou un préchargement du navigateur.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 179 · Concevoir une API REST</div>
+</section>
+<!-- ============ PAGE 3 · LES STATUTS ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 179</b></div>
+<p class="rubrique">Schéma 2 · Les statuts</p>
+<h2>Dire l'issue, et bien la dire</h2>
+<p style="max-width:165mm">Le statut est la première chose que lit le client. 2xx : réussi. 4xx : la requête est à corriger (400 mal formée, 401 non identifié, 403 interdit, 404 introuvable, 409 conflit). 5xx : le serveur a échoué. Le corps d'erreur garde toujours la même forme.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Les statuts : le premier chiffre dit à qui est la faute</text>
+<rect fill="#fff" height="90" rx="6" stroke="#2E7D32" stroke-width="1.4" width="176" x="24" y="44"></rect>
+<text class="mono" fill="#2E7D32" font-size="16" font-weight="700" style="font-size:16px" text-anchor="middle" x="112" y="72">2xx</text>
+<text fill="#2B2F33" font-size="8.4" font-weight="700" text-anchor="middle" x="112" y="96">réussi</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="middle" x="112" y="116">200 · 201 créé · 204 vide</text>
+<rect fill="#fff" height="90" rx="6" stroke="#E65100" stroke-width="1.4" width="176" x="216" y="44"></rect>
+<text class="mono" fill="#E65100" font-size="16" font-weight="700" style="font-size:16px" text-anchor="middle" x="304" y="72">4xx</text>
+<text fill="#2B2F33" font-size="8.4" font-weight="700" text-anchor="middle" x="304" y="96">erreur du client</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="middle" x="304" y="116">400 · 401 · 403 · 404 · 409</text>
+<rect fill="#fff" height="90" rx="6" stroke="#C62828" stroke-width="1.4" width="176" x="408" y="44"></rect>
+<text class="mono" fill="#C62828" font-size="16" font-weight="700" style="font-size:16px" text-anchor="middle" x="496" y="72">5xx</text>
+<text fill="#2B2F33" font-size="8.4" font-weight="700" text-anchor="middle" x="496" y="96">erreur du serveur</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="middle" x="496" y="116">500 · 502 · 503</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="160">4xx : le client peut corriger sa requête. 5xx : réessayer plus tard, ou prévenir.</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="180">Le corps d'erreur garde une forme stable : { code, message }.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une erreur de client</span>HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{
+  "code": "EXERCISE_NOT_FOUND",
+  "message": "Exercice introuvable."
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Un code stable</h3>
+<p>Le client teste code, pas message : le texte peut être traduit ou reformulé sans casser l'interface. Le code est une constante documentée.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Discret sur le 500</h3>
+<p>Une erreur interne peut citer un chemin ou une requête SQL. On la garde dans le journal, et le client reçoit un message générique avec un repère à transmettre.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Toujours répondre 200, avec success: false dans le corps. Les outils, les caches et le code client croient la requête réussie ; chaque appelant doit relire le corps pour le découvrir.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 179 · Concevoir une API REST</div>
+</section>
+<!-- ============ PAGE 4 · LE CONTRAT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 179</b></div>
+<p class="rubrique">Schéma 3 · Le contrat</p>
+<h2>Faire évoluer sans casser</h2>
+<p style="max-width:165mm">Dès qu'un client dépend d'une API, elle devient un contrat. On peut ajouter des champs et des routes ; renommer ou retirer casse. Pour un changement profond, une nouvelle version cohabite avec l'ancienne. Les listes longues se paginent.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Une API est un contrat : on l'étend sans casser ceux qui l'utilisent déjà</text>
+<rect fill="#fff" height="80" rx="6" stroke="#2E7D32" stroke-width="1.4" width="176" x="24" y="44"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="112" y="66">Ajouter</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="112" y="88">un champ, une route</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="112" y="106">sans risque</text>
+<rect fill="#fff" height="80" rx="6" stroke="#C62828" stroke-width="1.4" width="176" x="216" y="44"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="304" y="66">Renommer, retirer</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="304" y="88">un champ, un statut</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="304" y="106">casse les clients</text>
+<rect fill="#fff" height="80" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="176" x="408" y="44"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="496" y="66">Nouvelle version</text>
+<text class="mono" fill="#2B2F33" font-size="7.8" style="font-size:7.8px" text-anchor="middle" x="496" y="88">/api/v2/…</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="496" y="106">les deux cohabitent</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="150">Listes longues : pagination (?page=2&amp;taille=50) ; filtres et tris en paramètres.</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="170">Le contrat s'écrit : une description OpenAPI sert de documentation et de test.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · liste paginée et filtrée</span>GET /api/exercices?niveau=2&amp;page=3&amp;taille=50
+
+200 OK
+{
+  "elements": [ … 50 exercices … ],
+  "page": 3,
+  "total": 612
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Paramètres de requête</h3>
+<p>Filtres, tri et pagination passent après le ? : la ressource reste la même, on en demande une vue. L'adresse complète peut se mettre en favori ou en cache.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Écrire le contrat</h3>
+<p>Une description OpenAPI liste routes, paramètres, corps et statuts. Elle sert de documentation, génère des clients typés et permet de tester que le serveur la respecte.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Renommer un champ « pour faire plus propre » dans une API déjà utilisée. L'interface publiée, ou le script d'un collègue, lit l'ancien nom et reçoit undefined, sans erreur visible.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 179 · Concevoir une API REST</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 179</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Une API d'exercices, testée à la main</h2>
+<p style="max-width:165mm; font-size:9pt">Tu conçois puis implémentes une petite API pour une liste d'exercices en mémoire, et tu la testes avec curl en vérifiant statuts et corps.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Écris d'abord le tableau des routes : méthode, adresse, corps attendu, statuts possibles.</li>
+<li>Crée un serveur Node minimal qui garde les exercices dans un tableau en mémoire.</li>
+<li>Implémente les cinq routes de l'exemple, avec 201 et un en-tête <span class="cmd">Location</span> à la création.</li>
+<li>Ajoute une classe d'erreur portant un statut et un code, et un seul gestionnaire qui la transforme en réponse <span class="cmd">{ code, message }</span>.</li>
+<li>Fais répondre toute autre erreur par un 500 générique avec un repère, en gardant le détail dans la console.</li>
+<li>Teste chaque route avec <span class="cmd">curl -i</span>, y compris un identifiant absent et un JSON mal formé.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        curl -i montre <b>201</b> et un Location à la création, <b>204</b> sans corps à la suppression, <b>404</b> avec { code, message } pour un identifiant absent et <b>400</b> pour un JSON mal formé. Rejouer le même DELETE ne change rien de plus, et aucune réponse ne laisse voir une pile d'appels.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Le client envoie deux fois le même POST de création après une coupure réseau et se retrouve avec deux exercices identiques. Propose une parade.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">Le serveur web de Magpie transforme une erreur au statut connu en réponse { code, message } et garde le détail d'une erreur imprévue dans son journal, avec un repère.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">magpie/web/compute-proxy.mjs</span></div>
+<div class="l k1"><span class="n">100</span>if (err instanceof HttpError) {<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">102</span>return { status: err.status, code: … };<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">104</span>const repere = randomUUID().slice(0, 8);<span class="rep r2">2</span></div>
+<div class="l k2"><span class="n">106</span>return { status: 500, code: "INTERNAL", … };<span class="rep r2">2</span></div>
+<div class="l k3"><span class="n">385</span>throw new HttpError(404, "Exercice…", …);<span class="rep r3">3</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>Erreur connue</b>Son statut, son code.</li>
+<li><span class="rep r2">2</span><b>Erreur imprévue</b>500 et un repère.</li>
+<li><span class="rep r3">3</span><b>Côté route</b>On lève, on ne répond pas.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ Aucune adresse ne contient de verbe.</li>
+<li style="margin-bottom:1.6mm">☐ Chaque erreur a un statut 4xx ou 5xx adapté.</li>
+<li style="margin-bottom:1.6mm">☐ Le corps d'erreur a toujours la même forme.</li>
+<li style="margin-bottom:1.6mm">☐ Une erreur interne ne montre que son repère.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 179 · Concevoir une API REST</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8C</b> · Du serveur à l'application</span><b>Cours 179</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Une API REST nomme des ressources par des adresses (/exercices/42) et dit l'action par le verbe HTTP : GET sûr, PUT et DELETE idempotents, POST pour créer. Le statut dit l'issue (2xx, 4xx client, 5xx serveur), le corps d'erreur garde la forme { code, message } sans détail interne. Listes paginées, filtres en paramètres ; on ajoute sans retirer, et le contrat s'écrit en OpenAPI.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">Rendre la création rejouable sans dégât : le client génère un identifiant unique pour la requête (une clé d'idempotence, dans un en-tête) et le serveur, s'il l'a déjà vu, renvoie la ressource créée la première fois au lieu d'en créer une seconde. Autre voie : laisser le client choisir l'identifiant et créer avec PUT, idempotent par nature.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">GET /ressources</td><td>lire une liste</td><td>200, paginée</td></tr>
+<tr><td class="c">POST /ressources</td><td>créer</td><td>201 + Location</td></tr>
+<tr><td class="c">PUT /ressources/id</td><td>remplacer</td><td>idempotent</td></tr>
+<tr><td class="c">DELETE /ressources/id</td><td>supprimer</td><td>204, idempotent</td></tr>
+<tr><td class="c">4xx + { code, message }</td><td>erreur du client</td><td>à corriger</td></tr>
+<tr><td class="c">500 + repère</td><td>erreur du serveur</td><td>détail au journal</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Ressource</dt><dd>Ce que désigne une adresse : un élément ou une collection.</dd>
+<dt>Idempotent</dt><dd>Dont la répétition a l'effet d'un seul envoi.</dd>
+<dt>Statut</dt><dd>Le nombre à trois chiffres qui dit l'issue d'une requête.</dd>
+<dt>Pagination</dt><dd>Le découpage d'une longue liste en pages.</dd>
+<dt>OpenAPI</dt><dd>Un format pour écrire le contrat d'une API.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · la fiche récap de la partie 8. La référence des statuts HTTP sur MDN Web Docs.</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : fiche récap de la partie 8</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 179 · Concevoir une API REST</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>178 · TypeScript pour un développeur C#</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-8">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8A</b> · JavaScript et React</span><b>Cours 178</b></div>
+<p class="rubrique">Le concept</p>
+<h1>TypeScript pour un développeur C#</h1>
+<p class="chapeau">TypeScript ajoute à JavaScript des types que vérifie le compilateur, comme en C#. Mais la ressemblance trompe : les types s'effacent à l'exécution, la compatibilité se juge sur la forme et non sur le nom, et les unions remplacent souvent les hiérarchies de classes.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>29</b>, <b>31</b></span>
+<span class="pastille">Exemples · <b>unions, rétrécissement, unknown, tsconfig strict</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">TypeScript : des types vérifiés à la compilation, puis effacés</text>
+<rect fill="#fff" height="60" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="124" x="22" y="60"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="84" y="84">Code .ts</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="84" y="102">JavaScript + types</text>
+<circle cx="30" cy="60" fill="#2E7D32" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="30" y="63.2">1</text>
+<line stroke="#6B7378" stroke-width="1" x1="146" x2="166" y1="90" y2="90"></line><polygon fill="#6B7378" points="166,90 159.6,92.7 159.6,87.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#E65100" stroke-width="1.4" width="124" x="166" y="60"></rect>
+<text class="mono" fill="#E65100" font-size="9" font-weight="700" style="font-size:9px" text-anchor="middle" x="228" y="84">tsc --noEmit</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="228" y="102">vérifie les types</text>
+<circle cx="174" cy="60" fill="#1565C0" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="174" y="63.2">2</text>
+<line stroke="#6B7378" stroke-width="1" x1="290" x2="310" y1="90" y2="90"></line><polygon fill="#6B7378" points="310,90 303.6,92.7 303.6,87.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#1565C0" stroke-width="1.4" width="124" x="310" y="60"></rect>
+<text fill="#1565C0" font-size="9" font-weight="700" text-anchor="middle" x="372" y="84">Code .js</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="372" y="102">types retirés</text>
+<circle cx="318" cy="60" fill="#7B1FA2" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="318" y="63.2">3</text>
+<line stroke="#6B7378" stroke-width="1" x1="434" x2="454" y1="90" y2="90"></line><polygon fill="#6B7378" points="454,90 447.6,92.7 447.6,87.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#2E7D32" stroke-width="1.4" width="124" x="454" y="60"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="516" y="84">Navigateur, Node</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="516" y="102">n'en sait rien</text>
+<circle cx="462" cy="60" fill="#E65100" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="462" y="63.2">4</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="148">En C#, les types existent encore à l'exécution (réflexion, casts vérifiés).</text>
+<text fill="#C62828" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="166">En TypeScript, ils ont disparu : une donnée venue de l'extérieur n'est vérifiée par personne.</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>TypeScript vérifie à la compilation un JavaScript annoté, puis efface les types : il faut donc penser en formes (typage structurel), décrire les cas par des unions que le compilateur rétrécit après chaque test, et vérifier à la main, à la frontière, toute donnée venue de l'extérieur.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Ton interface React appelle une API qui renvoie un mode de validation, tantôt écrit en toutes lettres, tantôt sous forme de numéro. En JavaScript, une faute de frappe sur un nom de mode passe inaperçue jusqu'au jour où un élève reçoit un mauvais résultat. Avec une union de chaînes et une garde à l'entrée, le compilateur la signale dans l'éditeur.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>situer ce que vérifient les types et quand ;</li>
+<li>raisonner en formes plutôt qu'en noms ;</li>
+<li>décrire des cas par des unions rétrécies ;</li>
+<li>vérifier les données à la frontière.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    Les types TypeScript n'existent qu'à la compilation. La compatibilité se juge sur la forme. Les unions et le rétrécissement remplacent souvent héritage et casts. À la frontière, unknown et une garde de type ; jamais any. strict activé, et tsc --noEmit lancé à part, car Vite ne vérifie pas les types.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 178 · TypeScript pour un développeur C#</div>
+</section>
+<!-- ============ PAGE 2 · LE MODÈLE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8A</b> · JavaScript et React</span><b>Cours 178</b></div>
+<p class="rubrique">Schéma 1 · Le modèle</p>
+<h2>Des formes, pas des noms</h2>
+<p style="max-width:165mm">En C#, un type est un nom déclaré : deux classes aux mêmes champs restent étrangères. En TypeScript, un type décrit une forme : tout objet qui a les bonnes propriétés convient. Et cette vérification n'a lieu qu'à la compilation ; à l'exécution, il reste du JavaScript.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Typage structurel : compte ce qu'un objet contient, pas le nom de son type</text>
+<rect fill="#fff" height="110" rx="6" stroke="#C62828" stroke-width="1.4" width="270" x="24" y="40"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="159" y="58">C# : nominal</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="38" y="82">class Point { double X, Y; }</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="38" y="98">class Vec   { double X, Y; }</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="38" y="114">Point p = new Vec();</text>
+<text fill="#C62828" font-size="8" font-weight="700" text-anchor="middle" x="159" y="140">refusé : types différents</text>
+<rect fill="#fff" height="110" rx="6" stroke="#2E7D32" stroke-width="1.4" width="270" x="314" y="40"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="449" y="58">TypeScript : structurel</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="328" y="82">type Point = { x: number; y: number }</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="328" y="98">const v = { x: 1, y: 2 };</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="328" y="114">const p: Point = v;</text>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="middle" x="449" y="140">accepté : même forme</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="178">Une interface TypeScript décrit une forme ; aucun objet n'a besoin de la « déclarer ».</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · un type est une forme</span>type Point = { x: number; y: number };
+
+function norme(p: Point): number {
+  return Math.hypot(p.x, p.y);
+}
+
+norme({ x: 3, y: 4 });        // 5 : la forme suffit
+norme({ x: 3 });              // erreur : y manque</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>interface ou type</h3>
+<p>Les deux décrivent une forme d'objet. type sait aussi nommer une union ou un tuple ; interface peut être complétée ailleurs. Dans un projet, on choisit une règle et on s'y tient.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Effacés à l'exécution</h3>
+<p>Pas de typeof Point, pas de cast vérifié : as Point affirme sans contrôler. Ce que C# vérifie à l'exécution, TypeScript ne le vérifie jamais.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Écrire const m = reponse as Mode pour « convertir » une donnée reçue. as ne vérifie rien : si le serveur envoie autre chose, le code typé travaille sur une valeur fausse sans le savoir.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 178 · TypeScript pour un développeur C#</div>
+</section>
+<!-- ============ PAGE 3 · LES UNIONS ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8A</b> · JavaScript et React</span><b>Cours 178</b></div>
+<p class="rubrique">Schéma 2 · Les unions</p>
+<h2>Des cas, rétrécis par un test</h2>
+<p style="max-width:165mm">Une union énumère des possibilités : quelques chaînes précises, ou plusieurs formes d'objets distinguées par un champ commun. Après un test (typeof, comparaison du champ commun, in), le compilateur rétrécit le type de la variable.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Une union de cas, rétrécie par un test : le compilateur suit le raisonnement</text>
+<rect fill="#fff" height="44" rx="5" stroke="#7B1FA2" stroke-width="1.3" width="250" x="30" y="40"></rect>
+<text class="mono" fill="#7B1FA2" font-size="8" font-weight="700" style="font-size:8px" text-anchor="middle" x="155" y="58">type Forme =</text>
+<text class="mono" fill="#7B1FA2" font-size="8" font-weight="700" style="font-size:8px" text-anchor="middle" x="155" y="74">Cercle | Rect</text>
+<line stroke="#6B7378" stroke-width="1" x1="155" x2="330" y1="84" y2="112"></line><polygon fill="#6B7378" points="330,112 323.2,113.7 324.1,108.3"></polygon>
+<rect fill="#fff" height="32" rx="5" stroke="#1565C0" stroke-width="1.3" width="240" x="330" y="96"></rect>
+<text class="mono" fill="#1565C0" font-size="7.8" font-weight="700" style="font-size:7.8px" text-anchor="start" x="342" y="110">f.genre === "cercle"</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="342" y="122">ici, f est un Cercle</text>
+<line stroke="#6B7378" stroke-width="1" x1="155" x2="330" y1="84" y2="152"></line><polygon fill="#6B7378" points="330,152 323.0,152.2 325.0,147.1"></polygon>
+<rect fill="#fff" height="32" rx="5" stroke="#E65100" stroke-width="1.3" width="240" x="330" y="136"></rect>
+<text class="mono" fill="#E65100" font-size="7.8" font-weight="700" style="font-size:7.8px" text-anchor="start" x="342" y="150">sinon</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="342" y="162">ici, f est un Rect</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="155" y="120">le champ commun « genre »</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="155" y="134">distingue les cas</text>
+<text fill="#6B7378" font-size="7.6" text-anchor="middle" x="155" y="170">C# : une hiérarchie de classes</text>
+<text fill="#6B7378" font-size="7.6" text-anchor="middle" x="155" y="184">et un switch sur le type</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une union discriminée</span>type Forme =
+  | { genre: "cercle"; r: number }
+  | { genre: "rect"; l: number; h: number };
+
+function aire(f: Forme): number {
+  switch (f.genre) {
+    case "cercle": return Math.PI * f.r ** 2;
+    case "rect":   return f.l * f.h;
+  }
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Au lieu d'un enum</h3>
+<p>Une union de chaînes, comme "cercle" | "rect", est souvent plus simple qu'un enum : elle existe en JSON telle quelle et le compilateur refuse toute autre valeur.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Au lieu de l'héritage</h3>
+<p>Là où C# ferait une classe de base et un switch sur le type, TypeScript fait une union et un switch sur le champ commun. Ajouter un cas signale chaque switch incomplet.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Tester avec une chaîne mal orthographiée, comme f.genre === "cercel". Sans union, c'est toujours faux en silence ; avec l'union, le compilateur refuse la comparaison.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 178 · TypeScript pour un développeur C#</div>
+</section>
+<!-- ============ PAGE 4 · LA FRONTIÈRE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8A</b> · JavaScript et React</span><b>Cours 178</b></div>
+<p class="rubrique">Schéma 3 · La frontière</p>
+<h2>Vérifier ce qui vient de l'extérieur</h2>
+<p style="max-width:165mm">Une réponse d'API, un JSON, un champ de formulaire arrivent sans type réel. On les reçoit en unknown, qui interdit tout usage avant un test, et une garde de type les vérifie pour rendre une valeur typée ou rien.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">À la frontière, unknown : on vérifie avant de faire confiance</text>
+<rect fill="#fff" height="64" rx="6" stroke="#C62828" stroke-width="1.4" width="140" x="24" y="56"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="94" y="80">Extérieur</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="94" y="98">JSON, formulaire, API</text>
+<rect fill="#fff" height="64" rx="6" stroke="#E65100" stroke-width="1.4" width="148" x="226" y="56"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="300" y="80">Garde de type</text>
+<text class="mono" fill="#2B2F33" font-size="7.4" style="font-size:7.4px" text-anchor="middle" x="300" y="98">typeof, Array.isArray…</text>
+<rect fill="#fff" height="64" rx="6" stroke="#2E7D32" stroke-width="1.4" width="140" x="436" y="56"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="506" y="80">Code typé</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="506" y="98">les types disent vrai</text>
+<line stroke="#6B7378" stroke-width="1.2" x1="164" x2="226" y1="88" y2="88"></line><polygon fill="#6B7378" points="226,88 219.6,90.7 219.6,85.3"></polygon>
+<text class="mono" fill="#C62828" font-size="7.4" font-weight="700" style="font-size:7.4px" text-anchor="middle" x="195" y="80">unknown</text>
+<line stroke="#6B7378" stroke-width="1.2" x1="374" x2="436" y1="88" y2="88"></line><polygon fill="#6B7378" points="436,88 429.6,90.7 429.6,85.3"></polygon>
+<text class="mono" fill="#2E7D32" font-size="7.4" font-weight="700" style="font-size:7.4px" text-anchor="middle" x="405" y="80">Mode</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="150">any éteint le compilateur ; unknown oblige à tester avant d'utiliser.</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="172">Avec strict, null et undefined doivent être traités : plus de « référence nulle » surprise.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une garde de type</span>const MODES = ["Exact", "Ensemble"] as const;
+type Mode = (typeof MODES)[number];
+
+function lireMode(v: unknown): Mode | undefined {
+  if (typeof v === "string"
+      &amp;&amp; (MODES as readonly string[]).includes(v))
+    return v as Mode;        // vérifié juste avant
+  return undefined;
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>unknown, pas any</h3>
+<p>any accepte tout et laisse tout faire : l'erreur se propage. unknown accepte tout mais n'autorise rien tant qu'un test n'a pas rétréci le type.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>strict</h3>
+<p>Dans tsconfig.json, strict: true oblige à traiter null et undefined et refuse les paramètres sans type. C'est l'équivalent des types références nullables de C#.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Compter sur Vite pour attraper les erreurs de type. Il retire les types sans les vérifier : le projet se lance malgré elles. On ajoute tsc --noEmit au script de vérification.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 178 · TypeScript pour un développeur C#</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8A</b> · JavaScript et React</span><b>Cours 178</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Typer un module de validation</h2>
+<p style="max-width:165mm; font-size:9pt">Tu convertis en TypeScript un petit module JavaScript qui lit un mode de validation reçu du serveur et calcule un résultat selon ce mode.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Dans un projet Vite, renomme le module <span class="cmd">validation.js</span> en <span class="cmd">validation.ts</span> et lance <span class="cmd">npx tsc --init</span>.</li>
+<li>Dans tsconfig.json, vérifie <span class="cmd">"strict": true</span> et <span class="cmd">"noEmit": true</span>.</li>
+<li>Déclare la liste des modes avec <span class="cmd">as const</span> et dérive-en le type <span class="cmd">Mode</span>.</li>
+<li>Écris la garde <span class="cmd">lireMode(v: unknown)</span> et fais passer par elle toute réponse du serveur.</li>
+<li>Remplace les tests sur des chaînes libres par un switch sur Mode.</li>
+<li>Lance <span class="cmd">npx tsc</span> et corrige chaque erreur, sans as ni any.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        tsc ne signale <b>aucune erreur</b>. Une faute de frappe dans un nom de mode est soulignée dans l'éditeur, une valeur inconnue du serveur rend <b>undefined</b> au lieu de traverser le code, et ajouter un mode à la liste signale chaque switch qui ne le traite pas.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Le serveur peut aussi envoyer le mode sous forme de numéro d'ordre dans la liste. Adapte la garde pour accepter ce cas sans affaiblir le type Mode.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">La validation web de Magpie lit le mode écrit en toutes lettres ou en entier : en JavaScript, la garde est déjà là, sans type pour la décrire.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">magpie/web/validation.mjs</span></div>
+<div class="l k1"><span class="n">11</span>if (!Array.isArray(value)) return null;<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">165</span>export function nomDuMode(mode) {<span class="rep r2">2</span></div>
+<div class="l k1"><span class="n">166</span>if (typeof mode === "string" &amp;&amp; …)<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">167</span>if (Number.isInteger(mode)) return …;<span class="rep r1">1</span></div>
+<div class="l k3"><span class="n">168</span>return undefined;<span class="rep r3">3</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>Des tests</b>Rétrécir le type.</li>
+<li><span class="rep r2">2</span><b>Une garde</b>En TS : unknown → Mode.</li>
+<li><span class="rep r3">3</span><b>Le refus</b>Rien plutôt que faux.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ strict est activé dans tsconfig.json.</li>
+<li style="margin-bottom:1.6mm">☐ Aucun any ni as hors de la garde.</li>
+<li style="margin-bottom:1.6mm">☐ Une chaîne mal orthographiée est refusée.</li>
+<li style="margin-bottom:1.6mm">☐ tsc passe sans erreur.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 178 · TypeScript pour un développeur C#</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 8A</b> · JavaScript et React</span><b>Cours 178</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">TypeScript vérifie un JavaScript annoté à la compilation puis efface les types. La compatibilité est structurelle : seule la forme compte. Les unions de chaînes et les unions discriminées, rétrécies par des tests, remplacent souvent enums et héritage. Les données externes entrent en unknown et passent par une garde ; strict activé, et tsc --noEmit lancé à part, car Vite ne vérifie pas les types.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">On ajoute un second test : si Number.isInteger(v) et que v est un indice valide de MODES, on renvoie MODES[v], déjà de type Mode. Sinon, undefined. La garde accepte deux formes à l'entrée mais ne rend qu'un type, ce qui laisse le reste du code inchangé.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">type T = { … }</td><td>décrire une forme</td><td>objets, réponses d'API</td></tr>
+<tr><td class="c">"a" | "b"</td><td>union de valeurs</td><td>à la place d'un enum</td></tr>
+<tr><td class="c">switch (x.genre)</td><td>rétrécir une union</td><td>union discriminée</td></tr>
+<tr><td class="c">unknown + garde</td><td>vérifier l'extérieur</td><td>JSON, formulaires</td></tr>
+<tr><td class="c">as const</td><td>figer une liste</td><td>dériver un type</td></tr>
+<tr><td class="c">tsc --noEmit</td><td>vérifier sans produire</td><td>avant commit, en CI</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Typage structurel</dt><dd>Compatibilité jugée sur les propriétés, pas sur le nom.</dd>
+<dt>Union</dt><dd>Un type qui vaut l'un de plusieurs types.</dd>
+<dt>Rétrécissement</dt><dd>Le type affiné par le compilateur après un test.</dd>
+<dt>Garde de type</dt><dd>Une fonction qui vérifie une valeur et en garantit le type.</dd>
+<dt>unknown</dt><dd>Le type d'une valeur qu'on doit tester avant usage.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · le manuel officiel sur typescriptlang.org (rubrique « TypeScript for C# programmers »).</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : cours 121</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 178 · TypeScript pour un développeur C#</div>
+</section>
+</body>
+</html>
