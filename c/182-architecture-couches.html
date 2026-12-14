@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>182 · Architecture en couches</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-11">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 182</b></div>
+<p class="rubrique">Le concept</p>
+<h1>Architecture en couches</h1>
+<p class="chapeau">Un plugin commence en un composant qui lit, calcule et affiche. Puis viennent un second outil, un serveur, des tests : la règle se recopie. Ranger le code en couches garde chaque règle en un seul endroit.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>12</b>, <b>109</b></span>
+<span class="pastille">Exemples · <b>couches, bibliothèque partagée, inversion de dépendance</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Des couches qui ne dépendent que de celles du dessous</text>
+<rect fill="#fff" height="28" rx="4" stroke="#1565C0" stroke-width="1.4" width="300" x="60" y="38"></rect>
+<text fill="#1565C0" font-size="8.8" font-weight="700" text-anchor="start" x="76" y="56">Présentation</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="190" y="56">composants, écrans, routes HTTP</text>
+<line stroke="#6B7378" stroke-width="1" x1="380" x2="380" y1="52" y2="86"></line><polygon fill="#6B7378" points="380,86 377.3,79.6 382.7,79.6"></polygon>
+<rect fill="#fff" height="28" rx="4" stroke="#E65100" stroke-width="1.4" width="300" x="60" y="72"></rect>
+<text fill="#E65100" font-size="8.8" font-weight="700" text-anchor="start" x="76" y="90">Application</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="190" y="90">cas d'usage : soumettre une réponse</text>
+<line stroke="#6B7378" stroke-width="1" x1="380" x2="380" y1="86" y2="120"></line><polygon fill="#6B7378" points="380,120 377.3,113.6 382.7,113.6"></polygon>
+<rect fill="#fff" height="28" rx="4" stroke="#7B1FA2" stroke-width="1.4" width="300" x="60" y="106"></rect>
+<text fill="#7B1FA2" font-size="8.8" font-weight="700" text-anchor="start" x="76" y="124">Domaine</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="190" y="124">règles : corriger, comparer, noter</text>
+<line stroke="#6B7378" stroke-width="1" x1="380" x2="380" y1="120" y2="154"></line><polygon fill="#6B7378" points="380,154 377.3,147.6 382.7,147.6"></polygon>
+<rect fill="#fff" height="28" rx="4" stroke="#2E7D32" stroke-width="1.4" width="300" x="60" y="140"></rect>
+<text fill="#2E7D32" font-size="8.8" font-weight="700" text-anchor="start" x="76" y="158">Infrastructure</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="190" y="158">fichiers, base, réseau, Rhino</text>
+<text fill="#1F5F7A" font-size="8.6" font-weight="700" text-anchor="start" x="410" y="62">Le sens des flèches</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="410" y="78">« dépend de » : vers le bas</text>
+<text fill="#7B1FA2" font-size="8.6" font-weight="700" text-anchor="start" x="410" y="106">Le domaine au centre</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="410" y="122">il ne connaît ni écran ni base</text>
+<text fill="#2E7D32" font-size="8.6" font-weight="700" text-anchor="start" x="410" y="150">Remplacer une couche</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="410" y="166">sans toucher aux autres</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Une architecture en couches sépare la présentation, les cas d'usage, les règles du domaine et l'infrastructure ; chaque couche ne dépend que des couches inférieures, le domaine ne connaît ni écran ni stockage grâce à l'inversion de dépendance, et plusieurs façades minces partagent la même logique.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Ton plugin de formation a un composant pour l'apprenant et un autre pour l'auteur, et chacun contient sa propre copie de la correction. Tu corriges un bogue d'arrondi dans l'un, pas dans l'autre : l'auteur voit l'exercice réussi, l'élève le voit échoué. Avec une bibliothèque commune, la règle n'existe qu'une fois.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>situer les couches et leurs dépendances ;</li>
+<li>partager une logique entre plusieurs façades ;</li>
+<li>inverser une dépendance pour tester ;</li>
+<li>doser la structure selon le problème.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    Présentation, application, domaine, infrastructure : les dépendances descendent. Le domaine ignore écran et stockage ; il définit ses interfaces, l'infrastructure les implémente, et tout se branche au démarrage. Plusieurs façades minces sur une bibliothèque commune, même version partout. Pas de couche sans raison.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 182 · Architecture en couches</div>
+</section>
+<!-- ============ PAGE 2 · UNE BIBLIOTHÈQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 182</b></div>
+<p class="rubrique">Schéma 1 · Une bibliothèque</p>
+<h2>Plusieurs façades, une seule logique</h2>
+<p style="max-width:165mm">Quand plusieurs programmes ont besoin des mêmes règles, on les place dans une bibliothèque commune. Chaque programme devient une façade mince : il traduit ses entrées (un composant, une route HTTP), appelle la bibliothèque et présente le résultat.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Une logique partagée, plusieurs façades : chacune reste mince</text>
+<rect fill="#fff" height="40" rx="5" stroke="#1565C0" stroke-width="1.3" width="120" x="30" y="44"></rect>
+<text fill="#1565C0" font-size="8.8" font-weight="700" text-anchor="middle" x="90" y="68">Apprenant</text>
+<line stroke="#6B7378" stroke-width="1" x1="90" x2="300" y1="84" y2="120"></line><polygon fill="#6B7378" points="300,120 293.2,121.6 294.1,116.2"></polygon>
+<rect fill="#fff" height="40" rx="5" stroke="#E65100" stroke-width="1.3" width="120" x="170" y="44"></rect>
+<text fill="#E65100" font-size="8.8" font-weight="700" text-anchor="middle" x="230" y="68">Auteur</text>
+<line stroke="#6B7378" stroke-width="1" x1="230" x2="300" y1="84" y2="120"></line><polygon fill="#6B7378" points="300,120 293.0,119.5 295.5,114.6"></polygon>
+<rect fill="#fff" height="40" rx="5" stroke="#C62828" stroke-width="1.3" width="120" x="310" y="44"></rect>
+<text fill="#C62828" font-size="8.8" font-weight="700" text-anchor="middle" x="370" y="68">Serveur</text>
+<line stroke="#6B7378" stroke-width="1" x1="370" x2="300" y1="84" y2="120"></line><polygon fill="#6B7378" points="300,120 304.5,114.6 307.0,119.5"></polygon>
+<rect fill="#fff" height="40" rx="5" stroke="#6B7378" stroke-width="1.3" width="120" x="450" y="44"></rect>
+<text fill="#6B7378" font-size="8.8" font-weight="700" text-anchor="middle" x="510" y="68">Dev</text>
+<line stroke="#6B7378" stroke-width="1" x1="510" x2="300" y1="84" y2="120"></line><polygon fill="#6B7378" points="300,120 305.9,116.2 306.8,121.6"></polygon>
+<rect fill="#fff" height="44" rx="6" stroke="#7B1FA2" stroke-width="1.6" width="260" x="170" y="120"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="300" y="140">Bibliothèque commune</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="300" y="156">session, correction, géométrie</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="186">Une règle corrigée une fois l'est pour toutes les façades.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une solution, quatre projets</span>Correction.Core     bibliothèque : règles, sans UI
+Correction.Gh       composants Grasshopper → Core
+Correction.Web      routes HTTP            → Core
+Correction.Tests    tests unitaires        → Core
+# Core ne référence aucun des trois autres</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Une dll, pas un plugin</h3>
+<p>Dans Grasshopper, la logique commune se met dans une .dll ordinaire : Grasshopper ne la balaie pas, et aucun composant n'y est enregistré deux fois.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Même version</h3>
+<p>Les façades et la bibliothèque se compilent avec la même version : une façade compilée contre une autre version de la bibliothèque peut se charger, puis échouer.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Copier la classe de correction dans chaque projet « pour aller plus vite ». Au premier correctif, les copies divergent, et deux programmes donnent deux résultats pour la même réponse.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 182 · Architecture en couches</div>
+</section>
+<!-- ============ PAGE 3 · INVERSER ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 182</b></div>
+<p class="rubrique">Schéma 2 · Inverser</p>
+<h2>Le domaine ne connaît pas les détails</h2>
+<p style="max-width:165mm">Le domaine a besoin de lire des exercices, mais ne doit pas savoir s'ils viennent d'un JSON embarqué, d'une base ou du réseau. Il déclare une interface ; l'infrastructure l'implémente ; on branche l'implémentation réelle au démarrage.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Inverser la dépendance : le domaine définit l'interface, l'infrastructure l'implémente</text>
+<rect fill="#fff" height="90" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="220" x="40" y="50"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="150" y="70">Domaine</text>
+<text class="mono" fill="#7B1FA2" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="56" y="94">interface IStockExercices</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="56" y="112">  Exercice Lire(string id);</text>
+<rect fill="#fff" height="90" rx="6" stroke="#2E7D32" stroke-width="1.4" width="220" x="340" y="50"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="450" y="70">Infrastructure</text>
+<text class="mono" fill="#2E7D32" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="356" y="94">class StockJson</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="356" y="112">  : IStockExercices</text>
+<line stroke="#2E7D32" stroke-width="1.4" x1="340" x2="260" y1="100" y2="100"></line><polygon fill="#2E7D32" points="260,100 266.4,97.3 266.4,102.7"></polygon>
+<text fill="#2E7D32" font-size="7.4" font-weight="700" text-anchor="middle" x="300" y="92">implémente</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="164">Le domaine ne cite jamais StockJson : un test lui passe un faux stock en mémoire.</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="182">On branche l'implémentation réelle à un seul endroit, au démarrage.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une interface côté domaine</span>public interface IStockExercices {
+    Exercice Lire(string id);
+}
+public sealed class Correcteur {
+    private readonly IStockExercices _stock;
+    public Correcteur(IStockExercices s) =&gt; _stock = s;
+    public Resultat Corriger(string id, Reponse r) =&gt; …;
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Tester sans base</h3>
+<p>Un test passe au Correcteur un faux stock en mémoire avec trois exercices : il vérifie la règle en quelques millisecondes, sans fichier ni Rhino.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Un seul branchement</h3>
+<p>Au démarrage du plugin ou du serveur, on crée le stock réel et on le passe au Correcteur. Changer de stockage ne touche que cette ligne.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Écrire new StockJson() à l'intérieur du Correcteur. La règle redevient liée au fichier : impossible de la tester ou de la réutiliser côté serveur sans emporter le stockage.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 182 · Architecture en couches</div>
+</section>
+<!-- ============ PAGE 4 · DOSER ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 182</b></div>
+<p class="rubrique">Schéma 3 · Doser</p>
+<h2>Assez de couches, pas plus</h2>
+<p style="max-width:165mm">Les couches ont un coût : des fichiers, des interfaces, des allers-retours. Un script de vingt lignes n'en a pas besoin ; une plateforme avec plusieurs façades, si. On sépare quand un signal le demande, pas par principe.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Assez de couches, pas plus : la structure suit la taille du problème</text>
+<rect fill="#fff" height="80" rx="6" stroke="#2E7D32" stroke-width="1.4" width="176" x="24" y="44"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="112" y="66">Script</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="112" y="88">un fichier</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="112" y="106">tout ensemble, c'est bien</text>
+<rect fill="#fff" height="80" rx="6" stroke="#E65100" stroke-width="1.4" width="176" x="216" y="44"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="304" y="66">Outil</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="304" y="88">domaine à part</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="304" y="106">le reste autour</text>
+<rect fill="#fff" height="80" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="176" x="408" y="44"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="496" y="66">Plateforme</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="496" y="88">couches nettes</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="496" y="106">plusieurs façades</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="150">Signal qu'il faut séparer : on copie une règle, ou on ne peut pas la tester sans l'écran.</text>
+<text fill="#C62828" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="170">Signal d'excès : une modification simple traverse cinq fichiers qui ne font que transmettre.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Repère · quand séparer</span>on recopie une règle dans deux endroits     → bibliothèque
+on ne peut pas tester sans ouvrir l'écran   → sortir le domaine
+on veut changer de stockage                 → interface
+une modif simple traverse 5 fichiers vides  → trop de couches</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Les signaux</h3>
+<p>Une règle copiée, un test impossible sans interface, un stockage qu'on voudrait changer : ce sont des raisons concrètes d'ajouter une frontière.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>L'excès</h3>
+<p>Une couche qui ne fait que transmettre un appel à la suivante n'apporte rien. Elle coûte à chaque lecture et à chaque modification.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Créer d'emblée contrôleurs, services, dépôts et interfaces pour un outil de deux écrans. Chaque ajout traverse cinq fichiers, et le projet paraît complexe sans l'être.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 182 · Architecture en couches</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 182</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Sortir une règle d'un composant</h2>
+<p style="max-width:165mm; font-size:9pt">Tu prends un composant Grasshopper qui lit, calcule et affiche dans SolveInstance, et tu en sors la règle de calcul dans une bibliothèque testée.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Choisis un composant de ton plugin dont SolveInstance fait plus de trente lignes.</li>
+<li>Repère les lignes qui décident (le calcul, la règle) et celles qui traduisent (lire les entrées, écrire les sorties).</li>
+<li>Crée un projet de bibliothèque de classes, sans référence à Grasshopper, et déplaces-y la règle.</li>
+<li>Si la règle lit un fichier ou un réglage, déclare une interface dans la bibliothèque et implémente-la dans le plugin.</li>
+<li>Écris deux tests de la règle avec une implémentation en mémoire (cours 109).</li>
+<li>Réduis SolveInstance à lire, appeler la bibliothèque, écrire.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        La bibliothèque compile <b>sans</b> référence à Grasshopper, ses tests passent en quelques millisecondes, et le composant ne contient plus que quelques lignes de <b>traduction</b>. Le comportement sur le canvas est inchangé.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Un collègue veut corriger les mêmes exercices depuis un serveur web en Node. Explique ce que l'architecture en couches change pour lui, et ce qu'elle ne règle pas.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">Le plugin Magpie construit quatre .gha minces autour d'une seule bibliothèque, Magpie.Core.dll, qui porte la session, la correction et la géométrie.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">magpie/plugin/Directory.Build.props</span></div>
+<div class="l k1"><span class="n">5</span>Core\Magpie.Core.csproj   Magpie.Core.dll  …<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">6</span>Magpie.csproj    MagpieApprenant.gha …<span class="rep r2">2</span></div>
+<div class="l k2"><span class="n">7</span>Admin\…        MagpieAuteur.gha    …<span class="rep r2">2</span></div>
+<div class="l k2"><span class="n">8</span>Serveur\…      MagpieServeur.gha   …<span class="rep r2">2</span></div>
+<div class="l k3"><span class="n">9</span>Dev\…          MagpieDev.gha       …<span class="rep r3">3</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>La bibliothèque</b>La logique, une fois.</li>
+<li><span class="rep r2">2</span><b>Les façades</b>Apprenant, auteur, serveur.</li>
+<li><span class="rep r3">3</span><b>Le poste de dev</b>Non diffusé.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ La bibliothèque ne référence pas Grasshopper.</li>
+<li style="margin-bottom:1.6mm">☐ Les tests n'ouvrent ni Rhino ni fichier.</li>
+<li style="margin-bottom:1.6mm">☐ SolveInstance ne contient plus de règle métier.</li>
+<li style="margin-bottom:1.6mm">☐ Le résultat sur le canvas est le même qu'avant.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 182 · Architecture en couches</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 182</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Une architecture en couches range le code en présentation, application, domaine et infrastructure, avec des dépendances qui ne vont que vers le bas. Le domaine ignore écran et stockage : il déclare ses interfaces, l'infrastructure les implémente, et tout se branche au démarrage. Plusieurs façades minces partagent une bibliothèque commune, à la même version. On ajoute une couche quand un signal concret le demande.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">La règle est isolée dans une bibliothèque sans interface : on peut l'appeler depuis un serveur .NET, ou l'exposer par Rhino Compute, sans recopier le code. Mais un serveur Node ne peut pas charger une .dll .NET : il faut soit passer par un service .NET, soit réécrire la règle en JavaScript et garder les deux alignées par des tests communs.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">Bibliothèque commune</td><td>une règle, une fois</td><td>plusieurs façades</td></tr>
+<tr><td class="c">Façade mince</td><td>traduire, déléguer</td><td>composant, route, écran</td></tr>
+<tr><td class="c">Interface côté domaine</td><td>inverser la dépendance</td><td>stockage, réseau</td></tr>
+<tr><td class="c">Branchement au démarrage</td><td>choisir l'implémentation</td><td>un seul endroit</td></tr>
+<tr><td class="c">Faux en mémoire</td><td>tester la règle seule</td><td>tests unitaires</td></tr>
+<tr><td class="c">Couche qui transmet</td><td>à supprimer</td><td>revue de structure</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Couche</dt><dd>Un ensemble de code au rôle défini, qui ne dépend que des couches inférieures.</dd>
+<dt>Domaine</dt><dd>Les règles métier, sans interface ni stockage.</dd>
+<dt>Façade</dt><dd>Le point d'entrée qui traduit et délègue.</dd>
+<dt>Inversion de dépendance</dt><dd>Le centre définit l'interface, le détail l'implémente.</dd>
+<dt>Point de montage</dt><dd>L'endroit unique où l'on branche les implémentations.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · le cours 77 sur la configuration, pour brancher les implémentations au démarrage. La documentation « Common web application architectures » de Microsoft Learn.</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : cours 183</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 182 · Architecture en couches</div>
+</section>
+</body>
+</html>

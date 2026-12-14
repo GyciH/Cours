@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>180 · Revue de sécurité d'une application</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-9">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9B</b> · Le réseau et la sécurité</span><b>Cours 180</b></div>
+<p class="rubrique">Le concept</p>
+<h1>Revue de sécurité d'une application</h1>
+<p class="chapeau">La sécurité d'une application ne s'ajoute pas à la fin avec un outil : elle se relit, comme le reste du code. Une revue de sécurité suit une méthode simple : savoir ce qu'on protège, repérer où les données franchissent une frontière, imaginer qui les attaque, et vérifier chaque entrée.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>65</b>, <b>179</b></span>
+<span class="pastille">Exemples · <b>CSRF, HSTS, en-têtes, secrets</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Une revue de sécurité : partir de ce qu'on protège, pas d'une liste d'outils</text>
+<rect fill="#fff" height="60" rx="6" stroke="#1565C0" stroke-width="1.4" width="104" x="16" y="60"></rect>
+<text fill="#1565C0" font-size="9" font-weight="700" text-anchor="middle" x="68" y="84">Inventorier</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="68" y="102">données, accès, secrets</text>
+<circle cx="24" cy="60" fill="#2E7D32" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="24" y="63.2">1</text>
+<line stroke="#6B7378" stroke-width="1" x1="120" x2="132" y1="90" y2="90"></line><polygon fill="#6B7378" points="132,90 125.6,92.7 125.6,87.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="104" x="132" y="60"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="184" y="84">Tracer</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="184" y="102">frontières de confiance</text>
+<circle cx="140" cy="60" fill="#1565C0" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="140" y="63.2">2</text>
+<line stroke="#6B7378" stroke-width="1" x1="236" x2="248" y1="90" y2="90"></line><polygon fill="#6B7378" points="248,90 241.6,92.7 241.6,87.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#C62828" stroke-width="1.4" width="104" x="248" y="60"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="300" y="84">Menacer</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="300" y="102">qui, par où, pour quoi</text>
+<circle cx="256" cy="60" fill="#7B1FA2" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="256" y="63.2">3</text>
+<line stroke="#6B7378" stroke-width="1" x1="352" x2="364" y1="90" y2="90"></line><polygon fill="#6B7378" points="364,90 357.6,92.7 357.6,87.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#E65100" stroke-width="1.4" width="104" x="364" y="60"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="416" y="84">Vérifier</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="416" y="102">contrôle par entrée</text>
+<circle cx="372" cy="60" fill="#E65100" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="372" y="63.2">4</text>
+<line stroke="#6B7378" stroke-width="1" x1="468" x2="480" y1="90" y2="90"></line><polygon fill="#6B7378" points="480,90 473.6,92.7 473.6,87.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#2E7D32" stroke-width="1.4" width="104" x="480" y="60"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="532" y="84">Classer</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="532" y="102">risque, correctif</text>
+<circle cx="488" cy="60" fill="#C62828" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="488" y="63.2">5</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="150">Chaque entrée du système reçoit une question : qui peut l'appeler, avec quoi, et que vérifie-t-on ?</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="172">Le résultat est une liste courte de risques classés, chacun avec son correctif.</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Une revue de sécurité inventorie ce qui a de la valeur, trace les frontières de confiance, imagine pour chaque entrée qui peut l'appeler et avec quoi, vérifie qu'un contrôle côté serveur y répond, puis classe les risques trouvés pour les corriger dans l'ordre.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Ton interface d'administration est protégée par un mot de passe, donc tu la crois sûre. Mais pendant que tu es connecté, une page piégée sur un autre site peut envoyer à ta place une requête de suppression : ton navigateur joint le mot de passe d'office. Une revue repère ce scénario, et deux lignes de contrôle le ferment.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>mener une revue par la méthode ;</li>
+<li>tracer les frontières de confiance ;</li>
+<li>reconnaître et fermer une requête forcée ;</li>
+<li>classer et corriger les risques.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    On protège ce qu'on a inventorié, aux frontières qu'on a tracées. Toute vérification qui compte se fait au serveur. Contre la requête forcée : type de contenu imposé et origine vérifiée. HTTPS imposé (HSTS), secrets hors du dépôt, moindre privilège, échouer fermé. Les risques se classent, puis se corrigent dans l'ordre.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 180 · Revue de sécurité d'une application</div>
+</section>
+<!-- ============ PAGE 2 · LES FRONTIÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9B</b> · Le réseau et la sécurité</span><b>Cours 180</b></div>
+<p class="rubrique">Schéma 1 · Les frontières</p>
+<h2>Où une donnée change de mains</h2>
+<p style="max-width:165mm">Tout ce qui vient du navigateur, d'un fichier importé ou d'un service tiers peut avoir été modifié. Les frontières de confiance séparent ces zones de celles qu'on maîtrise ; chaque passage de frontière doit avoir son contrôle, côté serveur.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Les frontières de confiance : là où une donnée change de propriétaire</text>
+<rect fill="#fff" height="70" rx="6" stroke="#C62828" stroke-width="1.4" width="160" x="30" y="50"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="110" y="76">Navigateur</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="110" y="96">tout est modifiable</text>
+<rect fill="#fff" height="70" rx="6" stroke="#2E7D32" stroke-width="1.4" width="160" x="220" y="50"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="300" y="76">Serveur</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="300" y="96">décide et vérifie</text>
+<rect fill="#fff" height="70" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="160" x="410" y="50"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="490" y="76">Base, fichiers</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="490" y="96">ne reçoit que du vérifié</text>
+<line stroke="#C62828" stroke-dasharray="5 3" stroke-width="1.4" x1="205" x2="205" y1="40" y2="134"></line>
+<line stroke="#C62828" stroke-dasharray="5 3" stroke-width="1.4" x1="395" x2="395" y1="40" y2="134"></line>
+<text fill="#C62828" font-size="7.6" font-weight="700" text-anchor="middle" x="205" y="150">frontière</text>
+<text fill="#C62828" font-size="7.6" font-weight="700" text-anchor="middle" x="395" y="150">frontière</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="176">Une vérification faite côté navigateur est un confort ; celle qui protège se refait au serveur.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une fiche par entrée</span>Entrée      POST /api/exercices/import
+Qui         administrateur connecté
+Avec quoi   fichier JSON envoyé par le navigateur
+Contrôles   identité, origine, taille, schéma du JSON
+Si échec    400 ou 403, détail au journal seulement</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Le client ment</h3>
+<p>Un champ caché, un bouton désactivé, une liste déroulante : rien n'empêche d'envoyer d'autres valeurs. Le serveur revérifie tout, comme s'il n'y avait pas d'interface.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Les secrets</h3>
+<p>Mots de passe, clés d'API, jetons : dans un fichier de configuration non versionné ou des variables d'environnement, jamais dans le dépôt, dont l'historique garde tout.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Valider seulement dans le formulaire React parce que « personne n'appelle l'API à la main ». Un curl suffit à contourner l'interface, et le serveur accepte n'importe quoi.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 180 · Revue de sécurité d'une application</div>
+</section>
+<!-- ============ PAGE 3 · REQUÊTE FORCÉE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9B</b> · Le réseau et la sécurité</span><b>Cours 180</b></div>
+<p class="rubrique">Schéma 2 · Requête forcée</p>
+<h2>Le navigateur agit à ta place</h2>
+<p style="max-width:165mm">Une fois connecté à un site, le navigateur y joint d'office ses identifiants, même quand une page d'un autre site déclenche la requête. C'est la falsification de requête (CSRF). Le mot de passe ne suffit donc pas : il faut prouver que la demande vient de ta propre interface.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Requête forcée : un autre site fait agir le navigateur déjà connecté</text>
+<rect fill="#fff" height="60" rx="6" stroke="#C62828" stroke-width="1.4" width="148" x="24" y="50"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="98" y="74">Site piégé</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="98" y="92">formulaire caché</text>
+<rect fill="#fff" height="60" rx="6" stroke="#E65100" stroke-width="1.4" width="148" x="226" y="50"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="300" y="74">Navigateur</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="300" y="92">identifiants joints d'office</text>
+<rect fill="#fff" height="60" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="148" x="428" y="50"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="502" y="74">Ton serveur</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="502" y="92">voit un utilisateur connecté</text>
+<line stroke="#6B7378" stroke-width="1.2" x1="172" x2="226" y1="80" y2="80"></line><polygon fill="#6B7378" points="226,80 219.6,82.7 219.6,77.3"></polygon>
+<line stroke="#6B7378" stroke-width="1.2" x1="374" x2="428" y1="80" y2="80"></line><polygon fill="#6B7378" points="428,80 421.6,82.7 421.6,77.3"></polygon>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="140">Parades : exiger un type de contenu qu'un formulaire ne sait pas envoyer,</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="156">vérifier l'origine de la requête, jeton anti-falsification, cookies SameSite.</text>
+<text fill="#C62828" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="178">Le mot de passe seul ne prouve pas que la demande vient de ton interface.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · deux contrôles sur les écritures</span>si type de contenu ≠ application/json
+    → 415 : un formulaire HTML ne sait pas l'envoyer
+si Sec-Fetch-Site = cross-site
+    → 403 : la requête vient d'un autre site
+si Origin présent et ni le site ni une origine permise
+    → 403</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Pourquoi le JSON</h3>
+<p>Un formulaire HTML ne peut pas envoyer application/json. Une page d'un autre site qui essaie avec fetch déclenche une vérification préalable (CORS), que le serveur refuse.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Les autres parades</h3>
+<p>Un jeton anti-falsification dans chaque formulaire, ou un cookie de session marqué SameSite, que le navigateur n'envoie pas depuis un autre site.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Accepter les écritures en GET, ou en formulaire classique, sur une interface protégée par cookie ou HTTP Basic. Une simple image ou un formulaire caché sur une autre page suffit alors à déclencher l'action.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 180 · Revue de sécurité d'une application</div>
+</section>
+<!-- ============ PAGE 4 · CLASSER ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9B</b> · Le réseau et la sécurité</span><b>Cours 180</b></div>
+<p class="rubrique">Schéma 3 · Classer</p>
+<h2>Des risques classés, des correctifs dans l'ordre</h2>
+<p style="max-width:165mm">La revue produit une liste : pour chaque risque, le scénario, sa probabilité, son impact et le correctif. On corrige d'abord ce qui est probable et grave ; on note ce qu'on accepte. Quelques principes guident les correctifs.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Classer les risques : probabilité × impact, puis corriger dans l'ordre</text>
+<rect fill="#fff" height="130" stroke="#2B2F33" width="240" x="60" y="40"></rect>
+<rect fill="#E65100" height="65" opacity=".18" width="120" x="60" y="40"></rect>
+<text fill="#E65100" font-size="8" font-weight="700" text-anchor="middle" x="120.0" y="75.5">à planifier</text>
+<rect fill="#C62828" height="65" opacity=".18" width="120" x="180" y="40"></rect>
+<text fill="#C62828" font-size="8" font-weight="700" text-anchor="middle" x="240.0" y="75.5">tout de suite</text>
+<rect fill="#2E7D32" height="65" opacity=".18" width="120" x="60" y="105"></rect>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="middle" x="120.0" y="140.5">accepter, noter</text>
+<rect fill="#E65100" height="65" opacity=".18" width="120" x="180" y="105"></rect>
+<text fill="#E65100" font-size="8" font-weight="700" text-anchor="middle" x="240.0" y="140.5">à planifier</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="180" y="186">probabilité →</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="40" y="108">impact ↑</text>
+<text fill="#7B1FA2" font-size="8.6" font-weight="700" text-anchor="start" x="340" y="62">Défense en profondeur</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="340" y="78">deux contrôles indépendants plutôt qu'un</text>
+<text fill="#7B1FA2" font-size="8.6" font-weight="700" text-anchor="start" x="340" y="106">Moindre privilège</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="340" y="122">chaque compte, chaque clé : le strict nécessaire</text>
+<text fill="#7B1FA2" font-size="8.6" font-weight="700" text-anchor="start" x="340" y="150">Échouer fermé</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="340" y="166">dans le doute, refuser plutôt qu'accepter</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une ligne de la liste</span>Risque      admin ouverte en HTTP sur un Wi-Fi public
+Scénario    mot de passe lu en clair sur le réseau
+Proba.      moyenne   Impact : élevé
+Correctif   HTTPS imposé, en-tête HSTS d'un an
+État        corrigé, testé le 14/12</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>HTTPS imposé</h3>
+<p>L'en-tête HSTS dit au navigateur de ne plus jamais essayer HTTP pour ce site, même si l'on tape l'adresse sans https:// : un réseau hostile ne peut plus le rabattre.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Échouer fermé</h3>
+<p>Une origine illisible, un en-tête inattendu, une erreur dans le contrôle : la réponse est un refus. Un contrôle qui laisse passer en cas de doute n'en est pas un.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Corriger dans l'ordre où l'on trouve les problèmes. On passe la journée sur un détail improbable pendant qu'une faille grave et facile reste ouverte.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 180 · Revue de sécurité d'une application</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9B</b> · Le réseau et la sécurité</span><b>Cours 180</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Relire une petite API</h2>
+<p style="max-width:165mm; font-size:9pt">Tu mènes une revue de sécurité de l'API d'exercices du cours 179 : une fiche par entrée, une liste de risques classés, puis les deux correctifs les plus urgents.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Liste ce qui a de la valeur : les données, les comptes, les secrets, et où chacun se trouve.</li>
+<li>Dessine les frontières de confiance entre le navigateur, le serveur et le stockage.</li>
+<li>Remplis une fiche par route d'écriture : qui l'appelle, avec quoi, quels contrôles côté serveur.</li>
+<li>Cherche dans le dépôt un mot de passe ou une clé écrite en dur, et dans l'historique avec <span class="cmd">git log -p</span>.</li>
+<li>Écris la liste des risques avec probabilité, impact et correctif, et classe-la.</li>
+<li>Corrige les deux premiers, puis teste-les avec <span class="cmd">curl -i</span> en jouant l'attaquant.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        Tu obtiens une page qui recense chaque entrée et ses contrôles, une liste de risques <b>classés</b>, et deux correctifs <b>vérifiés</b> : la requête piégée rejouée avec curl reçoit maintenant un 403 ou un 415 au lieu d'un 200.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Tu trouves une clé d'API dans un ancien commit, retirée depuis du code actuel. Explique pourquoi la supprimer du fichier ne suffit pas, et ce qu'il faut faire.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">Le serveur web de Magpie refuse les écritures d'administration qui ne sont pas en JSON ou qui viennent d'un autre site, et impose HTTPS par l'en-tête HSTS.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">magpie/web/securite.mjs</span></div>
+<div class="l k1"><span class="n">24</span>if (type !== "application/json") {<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">32</span>if (…["sec-fetch-site"] === "cross-site") {<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">37</span>if (origine !== undefined &amp;&amp; !origineAcceptee(…)) {<span class="rep r2">2</span></div>
+<div class="l k2"><span class="n">50</span>return false; // « null » … illisible<span class="rep r2">2</span></div>
+<div class="l k3"><span class="n">62</span>export const HSTS = "max-age=31536000";<span class="rep r3">3</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>Requête forcée</b>JSON et site d'origine.</li>
+<li><span class="rep r2">2</span><b>Échouer fermé</b>Illisible : refusé.</li>
+<li><span class="rep r3">3</span><b>HTTPS imposé</b>Un an.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ Chaque route d'écriture a sa fiche.</li>
+<li style="margin-bottom:1.6mm">☐ Aucun secret dans le dépôt ni son historique.</li>
+<li style="margin-bottom:1.6mm">☐ Chaque risque a probabilité, impact et correctif.</li>
+<li style="margin-bottom:1.6mm">☐ Chaque correctif a été rejoué en attaquant.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 180 · Revue de sécurité d'une application</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9B</b> · Le réseau et la sécurité</span><b>Cours 180</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Une revue de sécurité inventorie ce qui a de la valeur, trace les frontières de confiance et pose à chaque entrée trois questions : qui l'appelle, avec quoi, que vérifie le serveur. La requête forcée se ferme en imposant le JSON et en vérifiant l'origine ; HTTPS s'impose par HSTS ; les secrets restent hors du dépôt. Les risques se classent par probabilité et impact, et se corrigent dans l'ordre, selon le moindre privilège et en échouant fermé.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">L'historique Git garde la clé : quiconque a cloné le dépôt peut la lire. La seule réponse sûre est de considérer la clé comme compromise : la révoquer et en créer une nouvelle chez le fournisseur, puis la ranger hors du dépôt. Réécrire l'historique est secondaire, car les copies existantes ne disparaissent pas.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">Fiche par entrée</td><td>qui, avec quoi, quels contrôles</td><td>chaque route d'écriture</td></tr>
+<tr><td class="c">Content-Type JSON</td><td>bloquer les formulaires piégés</td><td>écritures sensibles</td></tr>
+<tr><td class="c">Origin, Sec-Fetch-Site</td><td>refuser un autre site</td><td>écritures sensibles</td></tr>
+<tr><td class="c">Strict-Transport-Security</td><td>imposer HTTPS</td><td>toutes les réponses HTTPS</td></tr>
+<tr><td class="c">git log -p</td><td>chercher un secret passé</td><td>avant toute publication</td></tr>
+<tr><td class="c">Probabilité × impact</td><td>ordre des correctifs</td><td>fin de revue</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Frontière de confiance</dt><dd>Le passage d'une zone non maîtrisée à une zone maîtrisée.</dd>
+<dt>CSRF</dt><dd>Une requête forcée par un autre site via le navigateur connecté.</dd>
+<dt>HSTS</dt><dd>L'en-tête qui impose HTTPS pour un site.</dd>
+<dt>Moindre privilège</dt><dd>Ne donner que les droits nécessaires.</dd>
+<dt>Échouer fermé</dt><dd>Refuser en cas de doute.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · la fiche récap de la partie 9. Le Top 10 de l'OWASP (owasp.org) pour les familles de failles les plus courantes.</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : fiche récap de la partie 9</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 180 · Revue de sécurité d'une application</div>
+</section>
+</body>
+</html>

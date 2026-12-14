@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>181 · Conteneurs et Docker</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-9">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9A</b> · La machine</span><b>Cours 181</b></div>
+<p class="rubrique">Le concept</p>
+<h1>Conteneurs et Docker</h1>
+<p class="chapeau">« Chez moi, ça marche » : la version de Node, une variable oubliée, une dépendance installée à la main. Un conteneur emporte l'application et tout son environnement dans une image construite par une recette versionnée, qui tourne pareil sur ton poste, chez un collègue et sur le serveur.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>72</b>, <b>33</b></span>
+<span class="pastille">Exemples · <b>Dockerfile, volumes, Compose</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Une image se construit une fois ; on en lance autant de conteneurs qu'on veut</text>
+<rect fill="#fff" height="64" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="130" x="24" y="56"></rect>
+<text class="mono" fill="#7B1FA2" font-size="9" font-weight="700" style="font-size:9px" text-anchor="middle" x="89" y="80">Dockerfile</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="89" y="98">la recette, versionnée</text>
+<rect fill="#fff" height="64" rx="6" stroke="#E65100" stroke-width="1.4" width="140" x="210" y="56"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="280" y="80">Image</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="280" y="98">figée, en couches</text>
+<rect fill="#fff" height="28" rx="5" stroke="#2E7D32" stroke-width="1.3" width="150" x="420" y="44"></rect>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="middle" x="495" y="62">conteneur 1</text>
+<line stroke="#6B7378" stroke-width="1" x1="350" x2="420" y1="88" y2="58"></line><polygon fill="#6B7378" points="420,58 415.1,63.0 413.0,58.0"></polygon>
+<rect fill="#fff" height="28" rx="5" stroke="#2E7D32" stroke-width="1.3" width="150" x="420" y="80"></rect>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="middle" x="495" y="98">conteneur 2</text>
+<line stroke="#6B7378" stroke-width="1" x1="350" x2="420" y1="88" y2="94"></line><polygon fill="#6B7378" points="420,94 413.3,96.2 413.8,90.7"></polygon>
+<rect fill="#fff" height="28" rx="5" stroke="#2E7D32" stroke-width="1.3" width="150" x="420" y="116"></rect>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="middle" x="495" y="134">conteneur 3</text>
+<line stroke="#6B7378" stroke-width="1" x1="350" x2="420" y1="88" y2="130"></line><polygon fill="#6B7378" points="420,130 413.1,129.0 415.9,124.3"></polygon>
+<line stroke="#6B7378" stroke-width="1.2" x1="154" x2="210" y1="88" y2="88"></line><polygon fill="#6B7378" points="210,88 203.6,90.7 203.6,85.3"></polygon>
+<text class="mono" fill="#6B7378" font-size="7.4" style="font-size:7.4px" text-anchor="middle" x="182" y="80">build</text>
+<text class="mono" fill="#6B7378" font-size="7.4" style="font-size:7.4px" text-anchor="middle" x="385" y="160">run</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="172">Un conteneur : un processus isolé, avec ses fichiers, qui partage le noyau de l'hôte.</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="188">Ce n'est pas une machine virtuelle : il démarre en une seconde.</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Docker construit, à partir d'un Dockerfile versionné, une image figée en couches qui contient l'application et son environnement ; on en lance des conteneurs jetables, auxquels on donne la configuration par l'environnement, les données par des volumes, et l'accès par des ports publiés.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Ton backend Node tourne en local, mais le serveur d'hébergement a une autre version de Node, et un collègue qui veut l'essayer passe une matinée à installer les bonnes dépendances et à recopier les variables. Avec un Dockerfile, une commande construit l'image et une autre la lance, identique partout.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>distinguer image, conteneur et machine virtuelle ;</li>
+<li>écrire un Dockerfile qui profite du cache ;</li>
+<li>passer configuration, données et ports ;</li>
+<li>décrire plusieurs services avec Compose.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    Le Dockerfile est la recette versionnée ; l'image, le résultat figé en couches ; le conteneur, une exécution jetable. Dépendances avant le code, pour le cache. Configuration par l'environnement, données dans des volumes, ports publiés explicitement, journaux sur la sortie standard. Aucun secret dans l'image.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 181 · Conteneurs et Docker</div>
+</section>
+<!-- ============ PAGE 2 · LES COUCHES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9A</b> · La machine</span><b>Cours 181</b></div>
+<p class="rubrique">Schéma 1 · Les couches</p>
+<h2>Écrire un Dockerfile</h2>
+<p style="max-width:165mm">Un Dockerfile part d'une image de base (FROM), copie des fichiers, exécute des commandes et dit quoi lancer au démarrage. Chaque instruction crée une couche ; une couche dont les entrées n'ont pas changé est reprise du cache à la construction suivante.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Les couches : chaque instruction en ajoute une, gardée en cache si rien n'a changé</text>
+<rect fill="#2E7D32" height="22" opacity=".2" width="260" x="40" y="40"></rect>
+<text class="mono" fill="#2E7D32" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="52" y="55">CMD ["node", …]</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="318" y="55">la commande de départ</text>
+<rect fill="#E65100" height="22" opacity=".2" width="260" x="40" y="66"></rect>
+<text class="mono" fill="#E65100" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="52" y="81">COPY . .</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="318" y="81">ton code</text>
+<rect fill="#7B1FA2" height="22" opacity=".2" width="260" x="40" y="92"></rect>
+<text class="mono" fill="#7B1FA2" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="52" y="107">RUN npm ci</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="318" y="107">les dépendances installées</text>
+<rect fill="#7B1FA2" height="22" opacity=".2" width="260" x="40" y="118"></rect>
+<text class="mono" fill="#7B1FA2" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="52" y="133">COPY package*.json</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="318" y="133">la liste des dépendances</text>
+<rect fill="#1565C0" height="22" opacity=".2" width="260" x="40" y="144"></rect>
+<text class="mono" fill="#1565C0" font-size="8" font-weight="700" style="font-size:8px" text-anchor="start" x="52" y="159">FROM node:22-slim</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="318" y="159">système et Node</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="182">Dépendances avant le code : modifier le code ne réinstalle pas tout.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · un backend Node</span>FROM node:22-slim
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+ENV PORT=5175
+EXPOSE 5175
+CMD ["node", "server.mjs"]</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>L'ordre compte</h3>
+<p>package.json d'abord, puis npm ci, puis le code : modifier une ligne de code ne réinstalle pas les dépendances, et la construction prend quelques secondes au lieu de minutes.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>.dockerignore</h3>
+<p>Comme .gitignore : node_modules, .env, .git restent hors de l'image. Elle est plus légère, et aucun secret local n'y entre par erreur.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Copier tout le dossier avant npm ci. La moindre modification invalide le cache, et chaque construction réinstalle toutes les dépendances.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 181 · Conteneurs et Docker</div>
+</section>
+<!-- ============ PAGE 3 · LANCER ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9A</b> · La machine</span><b>Cours 181</b></div>
+<p class="rubrique">Schéma 2 · Lancer</p>
+<h2>Configuration, données, ports</h2>
+<p style="max-width:165mm">Un conteneur est jetable : on doit pouvoir le supprimer et le recréer sans rien perdre. La configuration arrive par des variables d'environnement, les données durables vivent dans un volume, et seuls les ports publiés sont joignables.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Un conteneur ne garde rien : on lui donne sa configuration, on lui prête ses données</text>
+<rect fill="#fff" height="90" rx="8" stroke="#E65100" stroke-width="1.6" width="180" x="210" y="50"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="300" y="90">conteneur</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="300" y="108">jetable</text>
+<rect fill="#fff" height="44" rx="5" stroke="#7B1FA2" stroke-width="1.3" width="140" x="24" y="44"></rect>
+<text fill="#7B1FA2" font-size="8.4" font-weight="700" text-anchor="middle" x="94" y="62">Variables d'env.</text>
+<text class="mono" fill="#2B2F33" font-size="7.4" style="font-size:7.4px" text-anchor="middle" x="94" y="78">-e, fichier .env</text>
+<line stroke="#6B7378" stroke-width="1" x1="164" x2="210" y1="66" y2="70"></line>
+<rect fill="#fff" height="44" rx="5" stroke="#1565C0" stroke-width="1.3" width="140" x="24" y="112"></rect>
+<text fill="#1565C0" font-size="8.4" font-weight="700" text-anchor="middle" x="94" y="130">Port publié</text>
+<text class="mono" fill="#2B2F33" font-size="7.4" style="font-size:7.4px" text-anchor="middle" x="94" y="146">-p 8080:5175</text>
+<line stroke="#6B7378" stroke-width="1" x1="164" x2="210" y1="134" y2="120"></line>
+<rect fill="#fff" height="44" rx="5" stroke="#2E7D32" stroke-width="1.3" width="140" x="436" y="44"></rect>
+<text fill="#2E7D32" font-size="8.4" font-weight="700" text-anchor="middle" x="506" y="62">Volume</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="506" y="78">données qui restent</text>
+<line stroke="#6B7378" stroke-width="1" x1="436" x2="390" y1="66" y2="70"></line>
+<rect fill="#fff" height="44" rx="5" stroke="#C62828" stroke-width="1.3" width="140" x="436" y="112"></rect>
+<text fill="#C62828" font-size="8.4" font-weight="700" text-anchor="middle" x="506" y="130">Journaux</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="506" y="146">sortie standard</text>
+<line stroke="#6B7378" stroke-width="1" x1="436" x2="390" y1="134" y2="120"></line>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="178">Supprimer et recréer le conteneur ne doit rien perdre d'important.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · construire et lancer</span>docker build -t mon-api:1.0 .
+docker run -d --name api \
+  --env-file .env \
+  -p 8080:5175 \
+  -v api-donnees:/app/data \
+  mon-api:1.0
+docker logs -f api</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Le port</h3>
+<p>-p 8080:5175 relie le port 8080 de l'hôte au port 5175 du conteneur. L'application lit son port dans PORT, comme sur un hébergeur qui l'impose.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Le volume</h3>
+<p>-v api-donnees:/app/data place ce dossier hors du conteneur : la base ou les fichiers déposés survivent à sa suppression et à une nouvelle version de l'image.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Écrire la base SQLite dans le dossier de l'application sans volume. Tout fonctionne jusqu'à la mise à jour suivante : le nouveau conteneur repart d'une base vide.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 181 · Conteneurs et Docker</div>
+</section>
+<!-- ============ PAGE 4 · COMPOSE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9A</b> · La machine</span><b>Cours 181</b></div>
+<p class="rubrique">Schéma 3 · Compose</p>
+<h2>Plusieurs services ensemble</h2>
+<p style="max-width:165mm">Une application réelle a souvent plusieurs morceaux : un serveur web, une base, un service de calcul. Un fichier compose.yaml les décrit ensemble ; ils partagent un réseau privé et se joignent par leur nom de service.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Compose : plusieurs conteneurs décrits ensemble, reliés par un réseau privé</text>
+<rect fill="#fff" height="56" rx="6" stroke="#E65100" stroke-width="1.4" width="150" x="40" y="60"></rect>
+<text class="mono" fill="#E65100" font-size="9" font-weight="700" style="font-size:9px" text-anchor="middle" x="115" y="84">web</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="115" y="102">le serveur Node</text>
+<rect fill="#fff" height="56" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="150" x="226" y="60"></rect>
+<text class="mono" fill="#7B1FA2" font-size="9" font-weight="700" style="font-size:9px" text-anchor="middle" x="301" y="84">db</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="301" y="102">la base de données</text>
+<rect fill="#fff" height="56" rx="6" stroke="#1565C0" stroke-width="1.4" width="150" x="412" y="60"></rect>
+<text class="mono" fill="#1565C0" font-size="9" font-weight="700" style="font-size:9px" text-anchor="middle" x="487" y="84">compute</text>
+<text fill="#2B2F33" font-size="7.4" text-anchor="middle" x="487" y="102">un service de calcul</text>
+<line stroke="#6B7378" stroke-width="1" x1="190" x2="226" y1="88" y2="88"></line><polygon fill="#6B7378" points="226,88 219.6,90.7 219.6,85.3"></polygon>
+<line stroke="#6B7378" stroke-width="1" x1="376" x2="412" y1="88" y2="88"></line><polygon fill="#6B7378" points="412,88 405.6,90.7 405.6,85.3"></polygon>
+<rect fill="none" height="76" rx="8" stroke="#6B7378" stroke-dasharray="4 3" width="540" x="30" y="50"></rect>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="146">Chaque service joint les autres par leur nom : http://db:5432, http://compute:80.</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="166">docker compose up : tout démarre, dans le bon ordre, avec la même configuration.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · compose.yaml</span>services:
+  web:
+    build: .
+    ports: ["8080:5175"]
+    env_file: .env
+    depends_on: [db]
+  db:
+    image: postgres:16
+    volumes: ["db-data:/var/lib/postgresql/data"]
+volumes:
+  db-data:</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Par le nom</h3>
+<p>Dans web, la base se joint à l'adresse db : Compose fournit un réseau privé et un nom par service. La base n'a pas besoin d'un port publié sur l'hôte.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Une version figée</h3>
+<p>postgres:16 ou node:22-slim plutôt que latest : une construction faite dans six mois donnera le même environnement que celle testée aujourd'hui.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Publier le port de la base sur l'hôte « pour que web la trouve ». C'est inutile dans le réseau Compose, et cela expose la base à tout ce qui atteint la machine.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 181 · Conteneurs et Docker</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9A</b> · La machine</span><b>Cours 181</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Conteneuriser l'API du cours 179</h2>
+<p style="max-width:165mm; font-size:9pt">Tu emportes l'API d'exercices du cours 179 dans une image, tu la lances avec sa configuration et un volume, puis tu vérifies que ses données survivent à une nouvelle version.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Installe Docker Desktop et vérifie <span class="cmd">docker version</span>.</li>
+<li>Fais lire à l'API son port dans <span class="cmd">PORT</span> et son dossier de données dans une variable, avec des valeurs par défaut.</li>
+<li>Écris le Dockerfile de l'exemple et un <span class="cmd">.dockerignore</span> (node_modules, .env, .git).</li>
+<li>Construis l'image deux fois, en modifiant une ligne de code entre les deux, et compare les durées.</li>
+<li>Lance-la avec <span class="cmd">--env-file</span>, <span class="cmd">-p</span> et un volume ; crée un exercice avec curl.</li>
+<li>Supprime le conteneur, reconstruis une version 1.1, relance-la avec le même volume et relis la liste.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        La seconde construction reprend les dépendances du <b>cache</b> et prend quelques secondes. L'API répond sur le port 8080 de l'hôte, et l'exercice créé est <b>toujours là</b> après la suppression du conteneur et le passage à la version 1.1.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Un collègue lance ton image sans ton fichier .env, et l'API démarre puis échoue au premier appel. Propose une façon de rendre l'erreur immédiate et claire.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">Le backend Magpie n'est pas conteneurisé, mais il suit déjà la règle : port imposé par l'environnement, réglages dans un .env jamais versionné.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">magpie/web/app.cjs · compute-proxy.mjs</span></div>
+<div class="l k1"><span class="n">10</span>const envFile = join(__dirname, ".env");<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">11</span>if (existsSync(envFile)) process.loadEnvFile(…);<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">54</span>// En ligne, Passenger impose le port …<span class="rep r2">2</span></div>
+<div class="l k2"><span class="n">55</span>const PROXY_PORT = lireEntierPositif(…, 5175);<span class="rep r2">2</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>La configuration</b>Un .env hors du dépôt.</li>
+<li><span class="rep r2">2</span><b>Le port</b>Lu dans PORT, défaut local.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ L'image ne contient ni .env ni node_modules local.</li>
+<li style="margin-bottom:1.6mm">☐ L'application lit son port dans PORT.</li>
+<li style="margin-bottom:1.6mm">☐ Les données sont dans un volume nommé.</li>
+<li style="margin-bottom:1.6mm">☐ docker logs montre les journaux de l'API.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 181 · Conteneurs et Docker</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 9A</b> · La machine</span><b>Cours 181</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Docker construit une image à partir d'un Dockerfile versionné, en couches mises en cache : dépendances d'abord, code ensuite. On en lance des conteneurs jetables, qui partagent le noyau de l'hôte. Configuration par l'environnement, données dans des volumes, ports publiés explicitement, journaux sur la sortie standard, versions d'images figées. Compose décrit plusieurs services reliés par un réseau privé.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">Vérifier la configuration au démarrage : lire toutes les variables nécessaires dès le lancement et, s'il en manque une obligatoire, écrire un message qui la nomme sur la sortie d'erreur et quitter avec un code non nul. Le conteneur s'arrête aussitôt, et docker logs dit quoi fournir. C'est échouer tôt plutôt qu'au premier appel.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">docker build -t nom:1.0 .</td><td>construire une image</td><td>après chaque version</td></tr>
+<tr><td class="c">docker run -d -p … -v …</td><td>lancer un conteneur</td><td>avec config et données</td></tr>
+<tr><td class="c">--env-file .env</td><td>passer la configuration</td><td>jamais dans l'image</td></tr>
+<tr><td class="c">docker logs -f nom</td><td>suivre les journaux</td><td>diagnostic</td></tr>
+<tr><td class="c">.dockerignore</td><td>exclure des fichiers</td><td>node_modules, .env</td></tr>
+<tr><td class="c">docker compose up</td><td>lancer plusieurs services</td><td>web, base, calcul</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Image</dt><dd>Un modèle figé, en couches, d'où partent les conteneurs.</dd>
+<dt>Conteneur</dt><dd>Une exécution isolée et jetable d'une image.</dd>
+<dt>Couche</dt><dd>Le résultat d'une instruction du Dockerfile, gardé en cache.</dd>
+<dt>Volume</dt><dd>Un stockage qui survit aux conteneurs.</dd>
+<dt>Compose</dt><dd>La description de plusieurs services lancés ensemble.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · le cours 180, pour relire la sécurité de ce que tu publies. La documentation « Get started » sur docs.docker.com.</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : cours 70</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 181 · Conteneurs et Docker</div>
+</section>
+</body>
+</html>

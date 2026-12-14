@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>183 · Coder avec une IA : méthode et limites</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-11">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 183</b></div>
+<p class="rubrique">Le concept</p>
+<h1>Coder avec une IA : méthode et limites</h1>
+<p class="chapeau">Un assistant de code écrit vite un code plausible : il fait gagner des heures, ou glisse des erreurs sûres d'elles. Tout tient à la méthode : cadrer, avancer par petites étapes, relire, vérifier.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>109</b>, <b>180</b></span>
+<span class="pastille">Exemples · <b>contexte, relecture, tests, fichier d'instructions</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Coder avec un assistant : tu gardes la décision et la vérification</text>
+<rect fill="#fff" height="60" rx="6" stroke="#7B1FA2" stroke-width="1.4" width="104" x="16" y="58"></rect>
+<text fill="#7B1FA2" font-size="9" font-weight="700" text-anchor="middle" x="68" y="82">Cadrer</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="68" y="100">but, contraintes, fichiers</text>
+<circle cx="24" cy="58" fill="#2E7D32" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="24" y="61.2">1</text>
+<line stroke="#6B7378" stroke-width="1" x1="120" x2="132" y1="88" y2="88"></line><polygon fill="#6B7378" points="132,88 125.6,90.7 125.6,85.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#1565C0" stroke-width="1.4" width="104" x="132" y="58"></rect>
+<text fill="#1565C0" font-size="9" font-weight="700" text-anchor="middle" x="184" y="82">Demander</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="184" y="100">une étape à la fois</text>
+<circle cx="140" cy="58" fill="#1565C0" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="140" y="61.2">2</text>
+<line stroke="#6B7378" stroke-width="1" x1="236" x2="248" y1="88" y2="88"></line><polygon fill="#6B7378" points="248,88 241.6,90.7 241.6,85.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#E65100" stroke-width="1.4" width="104" x="248" y="58"></rect>
+<text fill="#E65100" font-size="9" font-weight="700" text-anchor="middle" x="300" y="82">Relire</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="300" y="100">chaque ligne du diff</text>
+<circle cx="256" cy="58" fill="#7B1FA2" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="256" y="61.2">3</text>
+<line stroke="#6B7378" stroke-width="1" x1="352" x2="364" y1="88" y2="88"></line><polygon fill="#6B7378" points="364,88 357.6,90.7 357.6,85.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#2E7D32" stroke-width="1.4" width="104" x="364" y="58"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="416" y="82">Vérifier</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="416" y="100">tests, exécution</text>
+<circle cx="372" cy="58" fill="#E65100" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="372" y="61.2">4</text>
+<line stroke="#6B7378" stroke-width="1" x1="468" x2="480" y1="88" y2="88"></line><polygon fill="#6B7378" points="480,88 473.6,90.7 473.6,85.3"></polygon>
+<rect fill="#fff" height="60" rx="6" stroke="#C62828" stroke-width="1.4" width="104" x="480" y="58"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="532" y="82">Garder</text>
+<text fill="#2B2F33" font-size="7.2" text-anchor="middle" x="532" y="100">commit, ou annuler</text>
+<circle cx="488" cy="58" fill="#C62828" r="7"></circle><text fill="#fff" font-size="8" font-weight="700" text-anchor="middle" x="488" y="61.2">5</text>
+<path d="M 538 122 C 538 150, 68 150, 68 122" fill="none" stroke="#6B7378" stroke-dasharray="4 3" stroke-width="1"></path>
+<text fill="#6B7378" font-size="7.6" text-anchor="middle" x="300" y="162">on recommence avec la leçon de l'essai précédent</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="184">L'assistant propose ; c'est toi qui signes le commit.</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Coder avec une IA, c'est lui donner un contexte riche et une étape à la fois, relire chaque diff, tout vérifier par les tests et l'exécution, écrire les décisions du projet dans un fichier qu'elle relit, et garder pour soi l'architecture, la sécurité et la décision de livrer.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Tu demandes à un assistant un composant Grasshopper complet. Il répond en trente secondes, ça compile, tu commits. Une semaine plus tard, un élève signale un résultat faux : une méthode appelée n'existe pas dans ta version de RhinoCommon, et un test avait été « simplifié » pour passer. Avec la méthode, les deux se seraient vus au premier diff.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>cadrer une demande par le contexte ;</li>
+<li>avancer par petites étapes relues ;</li>
+<li>reconnaître les erreurs typiques ;</li>
+<li>savoir quoi déléguer et quoi garder.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    Contexte riche, une étape à la fois, chaque diff relu, tout vérifié par les tests et l'exécution. Les décisions du projet s'écrivent dans un fichier d'instructions. Se méfier des API inventées, des versions décalées, des cas oubliés et des tests affaiblis. Aucun secret envoyé. Tu restes l'auteur de ce que tu livres.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 183 · Coder avec une IA : méthode et limites</div>
+</section>
+<!-- ============ PAGE 2 · CADRER ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 183</b></div>
+<p class="rubrique">Schéma 1 · Cadrer</p>
+<h2>Le contexte fait la réponse</h2>
+<p style="max-width:165mm">L'assistant ne connaît de ton projet que ce que tu lui donnes. Une demande vague produit un code générique ; une demande qui cite le but, le fichier voisin à imiter, les contraintes et le test attendu produit un code qui s'insère dans le projet.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">L'assistant ne sait que ce qu'on lui donne : le contexte fait la qualité</text>
+<rect fill="#fff" height="80" rx="6" stroke="#C62828" stroke-width="1.4" width="260" x="30" y="44"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="160" y="66">Pauvre</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="160" y="88">« fais un composant</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="160" y="104">qui trace un cercle »</text>
+<rect fill="#fff" height="80" rx="6" stroke="#2E7D32" stroke-width="1.4" width="260" x="310" y="44"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="440" y="66">Riche</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="440" y="88">le but, le fichier voisin à imiter,</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="440" y="104">les règles du projet, le test attendu</text>
+<text fill="#C62828" font-size="7.6" text-anchor="middle" x="160" y="142">un code plausible, générique</text>
+<text fill="#2E7D32" font-size="7.6" text-anchor="middle" x="440" y="142">un code qui suit tes conventions</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="176">Les décisions déjà prises s'écrivent dans un fichier d'instructions du dépôt, relu à chaque tâche.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une demande cadrée</span>But      : un composant qui divise une courbe en N points
+Modèle   : imite Composants/Diviser.cs (même structure)
+Règles   : tolérance du document, pas de valeur en dur
+Version  : RhinoCommon 8
+Attendu  : un test pour N = 0, 1 et une courbe fermée
+Étape 1  : seulement les entrées et sorties, sans calcul</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Une étape</h3>
+<p>Demander d'abord les entrées et sorties, puis le calcul, puis les tests : chaque réponse est un petit diff qu'on relit vraiment, et une erreur se voit tout de suite.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Le fichier d'instructions</h3>
+<p>Les décisions durables (architecture, conventions, ce qui est interdit) s'écrivent dans un fichier du dépôt que l'assistant relit à chaque tâche, au lieu d'être répétées.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Demander « tout le plugin » en une fois. La réponse est trop longue pour être relue, on l'accepte en bloc, et les erreurs entrent avec le reste.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 183 · Coder avec une IA : méthode et limites</div>
+</section>
+<!-- ============ PAGE 3 · LES LIMITES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 183</b></div>
+<p class="rubrique">Schéma 2 · Les limites</p>
+<h2>Des erreurs dites avec assurance</h2>
+<p style="max-width:165mm">Un modèle de langage produit le texte le plus vraisemblable, pas un texte vérifié. Il peut inventer une méthode au nom crédible, écrire pour une ancienne version, oublier un cas limite, ou contourner un test qui échoue. Le ton reste le même dans tous les cas.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Où l'assistant se trompe avec assurance</text>
+<rect fill="#fff" height="26" rx="4" stroke="#C62828" stroke-width="1.2" width="520" x="40" y="44"></rect>
+<text fill="#C62828" font-size="8.6" font-weight="700" text-anchor="start" x="56" y="61">API inventée</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="190" y="61">une méthode qui n'existe pas, au nom vraisemblable</text>
+<rect fill="#fff" height="26" rx="4" stroke="#E65100" stroke-width="1.2" width="520" x="40" y="76"></rect>
+<text fill="#E65100" font-size="8.6" font-weight="700" text-anchor="start" x="56" y="93">Version décalée</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="190" y="93">le code d'une ancienne version de la bibliothèque</text>
+<rect fill="#fff" height="26" rx="4" stroke="#7B1FA2" stroke-width="1.2" width="520" x="40" y="108"></rect>
+<text fill="#7B1FA2" font-size="8.6" font-weight="700" text-anchor="start" x="56" y="125">Cas oubliés</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="190" y="125">liste vide, valeur nulle, tolérance, unités</text>
+<rect fill="#fff" height="26" rx="4" stroke="#C62828" stroke-width="1.2" width="520" x="40" y="140"></rect>
+<text fill="#C62828" font-size="8.6" font-weight="700" text-anchor="start" x="56" y="157">Raccourci</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="190" y="157">un test affaibli ou désactivé pour « passer »</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="186">Le ton ne dit rien de la justesse : seule une vérification le dit.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Repère · ce qu'on vérifie à chaque diff</span>chaque méthode appelée existe-t-elle dans MA version ?
+les cas limites : liste vide, null, tolérance, unités
+aucun test supprimé, désactivé ou affaibli
+aucun secret, aucune donnée personnelle ajoutée
+je sais expliquer chaque ligne</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Vérifier à la source</h3>
+<p>Une affirmation sur une bibliothèque se vérifie dans sa documentation officielle, pour la version utilisée, ou par un essai. Reposer la question à l'assistant ne prouve rien.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Les tests d'abord</h3>
+<p>Écrire ou relire les tests avant le code donne un critère objectif : l'assistant peut proposer ce qu'il veut, c'est le test qui dit si c'est juste.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Accepter un test « simplifié » parce que l'assistant explique qu'il était trop strict. Souvent, c'est le code qui était faux, et le test était le seul à le dire.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 183 · Coder avec une IA : méthode et limites</div>
+</section>
+<!-- ============ PAGE 4 · DÉCIDER ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 183</b></div>
+<p class="rubrique">Schéma 3 · Décider</p>
+<h2>Ce qu'on délègue, ce qu'on garde</h2>
+<p style="max-width:165mm">L'assistant est un bon collègue pour le code répétitif, les premiers tests, la lecture d'un code inconnu, l'explication d'une erreur. L'architecture, la sécurité, ce qui ne se défait pas et la décision de livrer restent à toi.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Ce qu'on délègue, ce qu'on garde</text>
+<rect fill="#fff" height="120" rx="6" stroke="#2E7D32" stroke-width="1.4" width="260" x="30" y="40"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="160" y="60">Bien délégué</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="46" y="84">· code répétitif, conversions</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="46" y="102">· premiers tests, cas limites à imaginer</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="46" y="120">· lecture d'un code inconnu</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="46" y="138">· messages d'erreur à expliquer</text>
+<rect fill="#fff" height="120" rx="6" stroke="#C62828" stroke-width="1.4" width="260" x="310" y="40"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="440" y="60">Gardé</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="326" y="84">· les choix d'architecture</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="326" y="102">· la sécurité, les secrets</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="326" y="120">· ce qui ne se défait pas</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="326" y="138">· la décision de livrer</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="180">Comprendre ce qu'on livre reste la condition : sinon on ne sait ni le corriger ni l'expliquer.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Repère · avant de confier une tâche</span>Est-ce que je sais vérifier le résultat ?     non → je garde
+Une erreur se défait-elle facilement ?       non → je garde
+Des secrets ou des données en jeu ?          oui → je garde
+Une décision du projet est-elle en jeu ?     oui → je tranche
+Sinon : je délègue, puis je relis</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Les données</h3>
+<p>Ce que tu colles dans un assistant part vers un service extérieur. Pas de mot de passe, de clé ou de donnée personnelle : on les remplace par des valeurs factices.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Rester l'auteur</h3>
+<p>Le commit porte ton nom. Si tu ne sais pas expliquer une ligne, tu ne sauras pas la corriger le jour où elle casse : tu la fais expliquer, ou tu la réécris.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Laisser l'assistant trancher une question déjà décidée dans le projet parce que sa proposition « a l'air mieux ». Une décision revue ne se rediscute pas au détour d'une tâche : on s'arrête et on la pose.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 183 · Coder avec une IA : méthode et limites</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 183</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Une fonction, avec méthode</h2>
+<p style="max-width:165mm; font-size:9pt">Tu fais écrire par un assistant une petite fonction de ton plugin, en suivant la boucle cadrer, demander, relire, vérifier, garder, et tu notes ce que chaque étape a attrapé.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Choisis une fonction simple à écrire, par exemple compter les points d'une liste à moins d'une distance donnée d'une courbe.</li>
+<li>Écris toi-même trois tests : liste vide, tous les points proches, aucun point proche.</li>
+<li>Rédige une demande cadrée : but, fichier à imiter, version de RhinoCommon, tests à faire passer.</li>
+<li>Relis le diff ligne par ligne : vérifie dans la documentation chaque méthode RhinoCommon appelée.</li>
+<li>Lance les tests ; si l'un échoue, fais corriger le code, jamais le test.</li>
+<li>Note dans un fichier ce que la relecture et les tests ont attrapé, puis commite.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        La fonction passe les trois tests <b>que tu as écrits</b>, chaque méthode appelée existe dans ta version de RhinoCommon, et tu sais expliquer chaque ligne. Ta note liste au moins une chose que la <b>relecture</b> ou les tests ont attrapée.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        L'assistant te propose une version deux fois plus rapide qui utilise une méthode que tu ne connais pas. Décris comment tu décides de la garder ou non.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">Le dépôt SnapSet fixe dans son fichier d'instructions ce qu'un assistant ne doit pas trancher seul, et interdit toute IA dans le produit lui-même.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">SnapSet/CLAUDE.md</span></div>
+<div class="l k1"><span class="n">27</span>## Ce que ce projet a déjà tranché — non …<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">29</span>Ces décisions ont été revues avec l'utilisateur. …<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">30</span>dire plutôt que de trancher seule.<span class="rep r2">2</span></div>
+<div class="l k3"><span class="n">45</span>… Aucune IA à l'usage.<span class="rep r3">3</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>Les décisions</b>Écrites une fois.</li>
+<li><span class="rep r2">2</span><b>Le réflexe</b>S'arrêter, demander.</li>
+<li><span class="rep r3">3</span><b>Le produit</b>Sans IA à l'usage.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ Les tests ont été écrits avant le code.</li>
+<li style="margin-bottom:1.6mm">☐ Aucun test n'a été modifié pour passer.</li>
+<li style="margin-bottom:1.6mm">☐ Chaque méthode a été vérifiée dans la documentation.</li>
+<li style="margin-bottom:1.6mm">☐ Aucune donnée réelle n'a été envoyée.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 183 · Coder avec une IA : méthode et limites</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 11C</b> · Le code dans la durée</span><b>Cours 183</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Coder avec un assistant suit une boucle : cadrer avec un contexte riche, demander une étape à la fois, relire chaque diff, vérifier par les tests et l'exécution, puis garder ou annuler. Les décisions du projet vivent dans un fichier d'instructions. On se méfie des API inventées, des versions décalées, des cas oubliés et des tests affaiblis. Pas de secret envoyé ; l'architecture et la décision de livrer restent à soi.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">On vérifie d'abord que la méthode existe et fait ce qu'il dit, dans la documentation de la version utilisée. On relance les tests, puis on mesure vraiment la vitesse (cours 91) au lieu de croire l'annonce. On ne garde que si les trois sont confirmés et si l'on sait expliquer le code ; sinon, on garde la version lente et claire.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">Demande cadrée</td><td>but, modèle, règles, version</td><td>avant chaque tâche</td></tr>
+<tr><td class="c">Une étape à la fois</td><td>petit diff relisible</td><td>toujours</td></tr>
+<tr><td class="c">Tests d'abord</td><td>critère objectif</td><td>avant le code</td></tr>
+<tr><td class="c">Doc officielle</td><td>vérifier une API</td><td>chaque méthode inconnue</td></tr>
+<tr><td class="c">Fichier d'instructions</td><td>décisions du projet</td><td>à la racine du dépôt</td></tr>
+<tr><td class="c">Valeurs factices</td><td>protéger les données</td><td>avant de coller</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Contexte</dt><dd>Ce que l'assistant voit pour répondre.</dd>
+<dt>Diff</dt><dd>La liste des changements proposés.</dd>
+<dt>Hallucination</dt><dd>Une affirmation fausse donnée comme vraie, comme une API inventée.</dd>
+<dt>Fichier d'instructions</dt><dd>Les règles du projet, relues à chaque tâche.</dd>
+<dt>Relecture</dt><dd>La vérification humaine de chaque changement.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · le cours 109 sur ce qu'un test prouve, et le cours 180 pour relire la sécurité de ce qui est produit.</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : cours 91</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 183 · Coder avec une IA : méthode et limites</div>
+</section>
+</body>
+</html>
