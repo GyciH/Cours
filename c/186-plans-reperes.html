@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>186 · Plans et repères locaux</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-4">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4A</b> · Les maths de la géométrie</span><b>Cours 186</b></div>
+<p class="rubrique">Le concept</p>
+<h1>Plans et repères locaux</h1>
+<p class="chapeau">Un plan n'est pas qu'une surface infinie : c'est un repère, avec une origine et trois axes. S'y placer permet de faire à plat un calcul qui marche pour n'importe quelle inclinaison.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>50</b>, <b>51</b></span>
+<span class="pastille">Exemples · <b>Plane, RemapToPlaneSpace, ChangeBasis, hachures</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Un même point, deux jeux de coordonnées : le monde et le plan local</text>
+<line stroke="#C62828" stroke-width="1.4" x1="60" x2="190" y1="160" y2="160"></line><polygon fill="#C62828" points="190,160 183.6,162.7 183.6,157.3"></polygon>
+<text fill="#C62828" font-size="8" font-weight="700" text-anchor="start" x="194" y="164">X</text>
+<line stroke="#2E7D32" stroke-width="1.4" x1="60" x2="60" y1="160" y2="50"></line><polygon fill="#2E7D32" points="60,50 62.7,56.4 57.3,56.4"></polygon>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="start" x="56" y="44">Y</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="60" y="180">repère du monde (WorldXY)</text>
+<polygon fill="#fff" points="300,150 470,110 540,40 370,80" stroke="#1565C0" stroke-width="1.1"></polygon>
+<line stroke="#C62828" stroke-width="1.4" x1="360" x2="450" y1="120" y2="99"></line><polygon fill="#C62828" points="450,99 444.3,103.1 443.1,97.8"></polygon>
+<text fill="#C62828" font-size="8" font-weight="700" text-anchor="start" x="454" y="103">x</text>
+<line stroke="#2E7D32" stroke-width="1.4" x1="360" x2="400" y1="120" y2="75"></line><polygon fill="#2E7D32" points="400,75 397.8,81.6 393.7,78.0"></polygon>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="start" x="396" y="69">y</text>
+<circle cx="430" cy="78" fill="#7B1FA2" r="3.6"></circle>
+<text fill="#7B1FA2" font-size="8.4" font-weight="700" text-anchor="start" x="438" y="74">P</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="420" y="172">plan local : origine + axes x, y (+ normale z)</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="190">P vaut (412 ; 96 ; 18) dans le monde et (55 ; 30 ; 0) dans le plan : même point, autre repère.</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Un plan est un repère orthonormé (origine, deux axes, une normale) ; on y exprime les points, on calcule en 2D, puis on revient dans le monde, si bien qu'un même calcul vaut pour toutes les orientations.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Ton composant de hachures marche parfaitement sur des cellules dessinées dans le plan XY. Dès qu'une cellule est inclinée, les lignes sortent de son plan. En construisant la direction à partir des axes du plan de la cellule, et non des axes du monde, les hachures suivent la cellule quelle que soit son orientation.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>décrire un plan comme un repère ;</li>
+<li>passer d'un repère à l'autre ;</li>
+<li>calculer à plat dans un plan incliné ;</li>
+<li>construire des directions dans un plan.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    Un plan est un repère : origine, axes x et y, normale z = x × y. Exprimer un point dans un plan ne le déplace pas, ça change ses coordonnées. On va dans le plan, on calcule en 2D, on revient dans le monde. Une direction dans le plan se construit à partir de ses axes, jamais des axes du monde.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 186 · Plans et repères locaux</div>
+</section>
+<!-- ============ PAGE 2 · LE PLAN ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4A</b> · Les maths de la géométrie</span><b>Cours 186</b></div>
+<p class="rubrique">Schéma 1 · Le plan</p>
+<h2>Un repère complet</h2>
+<p style="max-width:165mm">Un plan se définit par une origine et deux axes perpendiculaires de longueur 1 ; la normale est leur produit vectoriel. Les trois axes forment un repère direct, dans lequel n'importe quel point de l'espace a des coordonnées.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Un plan est un repère : une origine, deux axes dans le plan, une normale qui s'en déduit</text>
+<polygon fill="#fff" points="120,150 330,150 400,70 190,70" stroke="#6B7378"></polygon>
+<line stroke="#C62828" stroke-width="1.4" x1="230" x2="320" y1="120" y2="120"></line><polygon fill="#C62828" points="320,120 313.6,122.7 313.6,117.3"></polygon>
+<text fill="#C62828" font-size="8" font-weight="700" text-anchor="start" x="324" y="124">XAxis</text>
+<line stroke="#2E7D32" stroke-width="1.4" x1="230" x2="265" y1="120" y2="80"></line><polygon fill="#2E7D32" points="265,80 262.8,86.6 258.7,83.1"></polygon>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="start" x="261" y="74">YAxis</text>
+<line stroke="#1565C0" stroke-width="1.4" x1="230" x2="230" y1="120" y2="40"></line><polygon fill="#1565C0" points="230,40 232.7,46.4 227.3,46.4"></polygon>
+<text fill="#1565C0" font-size="8" font-weight="700" text-anchor="start" x="236" y="44">ZAxis = XAxis × YAxis</text>
+<circle cx="230" cy="120" fill="#2B2F33" r="3.4"></circle>
+<text fill="#2B2F33" font-size="8" font-weight="700" text-anchor="start" x="196" y="136">Origin</text>
+<rect fill="#fff" height="30" rx="4" stroke="#2E7D32" width="160" x="420" y="56"></rect>
+<text fill="#2E7D32" font-size="8.2" font-weight="700" text-anchor="start" x="430" y="69">Orthonormé</text>
+<text fill="#2B2F33" font-size="6.6" text-anchor="start" x="430" y="80">axes unitaires et perpendiculaires</text>
+<rect fill="#fff" height="30" rx="4" stroke="#1565C0" width="160" x="420" y="94"></rect>
+<text fill="#1565C0" font-size="8.2" font-weight="700" text-anchor="start" x="430" y="107">Direct</text>
+<text fill="#2B2F33" font-size="6.6" text-anchor="start" x="430" y="118">normale par la main droite</text>
+<rect fill="#fff" height="30" rx="4" stroke="#C62828" width="160" x="420" y="132"></rect>
+<text fill="#C62828" font-size="8.2" font-weight="700" text-anchor="start" x="430" y="145">Orienté</text>
+<text fill="#2B2F33" font-size="6.6" text-anchor="start" x="430" y="156">inverser la normale le retourne</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="186">Deux plans de même origine et de même normale peuvent différer par la rotation de leurs axes.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · RhinoCommon</span>Plane p = new Plane(origine, Vector3d.ZAxis);
+Plane q = new Plane(origine, axeX, axeY);
+Vector3d n = q.ZAxis;      // = X × Y
+q.Rotate(angle, q.ZAxis);  // tourne x et y
+q.Flip();                  // retourne le plan</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Construire depuis une normale</h3>
+<p>Avec une origine et une normale seules, Rhino choisit lui-même les axes x et y. Si l'orientation du motif compte, on donne les deux axes.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Plan d'une courbe</h3>
+<p>Une courbe plane fournit son plan (TryGetPlane), à une tolérance près. Une courbe gauche n'en a pas : le test le dit, on ne devine pas.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Construire un plan depuis sa seule normale, puis s'étonner que le motif tourne d'une cellule à l'autre : les axes x et y ont été choisis arbitrairement.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 186 · Plans et repères locaux</div>
+</section>
+<!-- ============ PAGE 3 · CHANGER DE REPÈRE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4A</b> · Les maths de la géométrie</span><b>Cours 186</b></div>
+<p class="rubrique">Schéma 2 · Changer de repère</p>
+<h2>Aller, calculer, revenir</h2>
+<p style="max-width:165mm">Pour travailler dans un plan, on y exprime les points : leurs coordonnées locales x et y décrivent la position dans le plan, z l'écart au plan. On calcule en 2D, puis on ramène chaque résultat dans le monde par le même plan.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Changer de repère : aller dans le plan, calculer à plat, revenir dans le monde</text>
+<rect fill="#fff" height="56" rx="6" stroke="#C62828" stroke-width="1.2" width="130" x="40" y="70"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="105" y="94">Monde</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="105" y="112">points en 3D</text>
+<rect fill="#fff" height="56" rx="6" stroke="#2E7D32" stroke-width="1.2" width="130" x="240" y="70"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="305" y="94">Plan local</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="305" y="112">calcul en 2D (z = 0)</text>
+<rect fill="#fff" height="56" rx="6" stroke="#C62828" stroke-width="1.2" width="130" x="440" y="70"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="505" y="94">Monde</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="505" y="112">résultat en 3D</text>
+<line stroke="#6B7378" stroke-width="1.3" x1="174" x2="236" y1="98" y2="98"></line><polygon fill="#6B7378" points="236,98 229.6,100.7 229.6,95.3"></polygon>
+<text class="mono" fill="#6B7378" font-size="7" style="font-size:7px" text-anchor="middle" x="205" y="62">RemapToPlaneSpace</text>
+<line stroke="#6B7378" stroke-width="1.3" x1="374" x2="436" y1="98" y2="98"></line><polygon fill="#6B7378" points="436,98 429.6,100.7 429.6,95.3"></polygon>
+<text class="mono" fill="#6B7378" font-size="7" style="font-size:7px" text-anchor="middle" x="405" y="62">PointAt(x, y)</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="156">ou une seule transformation : Transform.ChangeBasis / PlaneToPlane</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="182">Le calcul à plat ne voit plus l'inclinaison : il marche pour n'importe quel plan.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · aller-retour</span>plan.RemapToPlaneSpace(p, out Point3d l);
+Point3d plat = new Point3d(l.X, l.Y, 0);
+// … calcul en 2D sur plat …
+Point3d retour = plan.PointAt(plat.X, plat.Y);
+var t = Transform.PlaneToPlane(Plane.WorldXY, plan);</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Une seule transformation</h3>
+<p>Quand on a beaucoup d'objets, une transformation de changement de repère (ChangeBasis, PlaneToPlane) s'applique en bloc au lieu de point par point.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Dans Grasshopper</h3>
+<p>Plane Coordinates fait l'aller, Point Oriented le retour ; Orient déplace une géométrie d'un plan à un autre.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Oublier le retour : la géométrie calculée en 2D se retrouve couchée près de l'origine du monde au lieu d'être dans le plan incliné.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 186 · Plans et repères locaux</div>
+</section>
+<!-- ============ PAGE 4 · DIRECTIONS ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4A</b> · Les maths de la géométrie</span><b>Cours 186</b></div>
+<p class="rubrique">Schéma 3 · Directions</p>
+<h2>Construire dans le plan</h2>
+<p style="max-width:165mm">Une direction qui doit rester dans un plan se fabrique à partir de ses axes : un angle donne cos·x + sin·y. La perpendiculaire dans le plan s'obtient par le produit vectoriel de la normale par cette direction.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Hachurer une cellule : une direction dans le plan, des lignes décalées le long de la perpendiculaire</text>
+<polygon fill="#fff" points="90,150 170,50 300,70 320,140 200,170" stroke="#2B2F33" stroke-width="1.2"></polygon>
+<clippath id="c186"><polygon points="90,150 170,50 300,70 320,140 200,170"></polygon></clippath>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="-12" x2="128" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="2" x2="142" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="16" x2="156" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="30" x2="170" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="44" x2="184" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="58" x2="198" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="72" x2="212" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="86" x2="226" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="100" x2="240" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="114" x2="254" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="128" x2="268" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="142" x2="282" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="156" x2="296" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="170" x2="310" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="184" x2="324" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="198" x2="338" y1="190" y2="20"></line>
+<line clip-path="url(#c186)" stroke="#1565C0" stroke-width=".9" x1="212" x2="352" y1="190" y2="20"></line>
+<circle cx="205" cy="110" fill="#2B2F33" r="3.4"></circle>
+<text fill="#2B2F33" font-size="7.4" text-anchor="start" x="160" y="118">centroïde</text>
+<line stroke="#C62828" stroke-width="1.4" x1="205" x2="245" y1="110" y2="62"></line><polygon fill="#C62828" points="245,62 243.0,68.7 238.8,65.2"></polygon>
+<text fill="#C62828" font-size="8" font-weight="700" text-anchor="start" x="250" y="58">dir</text>
+<line stroke="#2E7D32" stroke-width="1.4" x1="205" x2="250" y1="110" y2="146"></line><polygon fill="#2E7D32" points="250,146 243.3,144.1 246.7,139.8"></polygon>
+<text fill="#2E7D32" font-size="8" font-weight="700" text-anchor="start" x="254" y="154">normal</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="360" y="70">dir = cos(a)·XAxis + sin(a)·YAxis</text>
+<text class="mono" fill="#2B2F33" font-size="8" style="font-size:8px" text-anchor="start" x="360" y="94">normal = ZAxis × dir</text>
+<text fill="#2B2F33" font-size="8" text-anchor="start" x="360" y="118">ligne k : origine + normal · k · pas</text>
+<text fill="#2B2F33" font-size="8" text-anchor="start" x="360" y="142">on garde les morceaux à l'intérieur</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="190">Parce que tout part des axes du plan, les hachures suivent une cellule inclinée.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · une direction et sa perpendiculaire</span>Vector3d dir = Math.Cos(a) * plan.XAxis
+             + Math.Sin(a) * plan.YAxis;
+Vector3d perp = Vector3d.CrossProduct(plan.ZAxis, dir);
+for (double k = -r; k &lt;= r; k += pas) {
+    Point3d m = plan.Origin + perp * k;
+    // ligne de m - dir·r à m + dir·r
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Origine au centre</h3>
+<p>Placer l'origine au centroïde de la figure rend le balayage symétrique : on va de −r à +r, r étant une demi-diagonale suffisante.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Garder l'intérieur</h3>
+<p>Les lignes débordent ; on les coupe par le contour et on garde les morceaux intérieurs, un sur deux entre intersections successives.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Écrire la direction avec les axes du monde (Vector3d.XAxis) : sur une figure inclinée, les lignes quittent le plan et ne coupent plus le contour.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 186 · Plans et repères locaux</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4A</b> · Les maths de la géométrie</span><b>Cours 186</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Des hachures sur des cellules inclinées</h2>
+<p style="max-width:165mm; font-size:9pt">Tu hachures des cellules planes posées sur un toit incliné, d'abord avec les axes du monde, puis avec les axes du plan de chaque cellule.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Dessine quatre polygones fermés et plans, chacun dans un plan d'inclinaison différente.</li>
+<li>Dans Grasshopper, récupère le plan de chaque polygone et place son origine au centroïde.</li>
+<li>Construis une direction de hachure avec les axes du monde, trace les lignes, coupe-les par le contour.</li>
+<li>Recommence avec une direction construite à partir des axes du plan de la cellule.</li>
+<li>Compare les deux résultats sur une cellule fortement inclinée.</li>
+<li>Fais tourner l'angle des hachures et vérifie que les lignes restent dans chaque cellule.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        Avec les axes du monde, les lignes <b>sortent du plan</b> des cellules inclinées et les coupes échouent ; avec les axes du plan, chaque cellule reçoit des hachures <b>dans son propre plan</b>, à l'angle demandé, quelle que soit son inclinaison.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Tu veux que toutes les cellules aient des hachures parallèles entre elles vues de dessus, même si elles sont inclinées. Explique comment construire la direction.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">Cuttlefish hachure des cellules dans leur propre plan : plan testé, origine au centroïde, direction et perpendiculaire tirées des axes du plan.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">cuttlefish/Hatch.cs</span></div>
+<div class="l k1"><span class="n">75</span>…!cell.TryGetPlane(out Plane plane, tol…))<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">81</span>plane.Origin = …Compute(cell)?.Centroid…;<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">82</span>dir = Math.Cos(angle) * plane.XAxis + …;<span class="rep r2">2</span></div>
+<div class="l k2"><span class="n">83</span>normal = …CrossProduct(plane.ZAxis, dir);<span class="rep r2">2</span></div>
+<div class="l k3"><span class="n">88</span>Point3d mid = plane.Origin + normal * t;<span class="rep r3">3</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>Le repère</b>Plan testé, centré.</li>
+<li><span class="rep r2">2</span><b>Directions</b>Tirées des axes.</li>
+<li><span class="rep r3">3</span><b>Les lignes</b>Décalées le long de la normale.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ Chaque polygone a fourni un plan, testé.</li>
+<li style="margin-bottom:1.6mm">☐ Les directions sont construites avec les axes du plan.</li>
+<li style="margin-bottom:1.6mm">☐ Les hachures restent à distance nulle du plan.</li>
+<li style="margin-bottom:1.6mm">☐ L'angle est relatif à chaque cellule.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 186 · Plans et repères locaux</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4A</b> · Les maths de la géométrie</span><b>Cours 186</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Un plan est un repère orthonormé direct : origine, axes x et y, normale z = x × y. Exprimer un point dans un plan change ses coordonnées, pas sa position. On va dans le plan, on calcule en 2D, on revient dans le monde, point par point ou par une transformation. Les directions se construisent à partir des axes du plan ; la perpendiculaire dans le plan vient du produit vectoriel avec la normale.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">On fixe la direction dans le plan du monde (cos·X + sin·Y du monde), puis on la projette sur le plan de chaque cellule en retirant sa composante le long de la normale. Vues de dessus, les lignes restent parallèles ; dans chaque cellule, elles restent dans le plan.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">new Plane(o, x, y)</td><td>plan d'axes choisis</td><td>orientation imposée</td></tr>
+<tr><td class="c">TryGetPlane</td><td>plan d'une courbe</td><td>courbe plane seulement</td></tr>
+<tr><td class="c">RemapToPlaneSpace</td><td>monde → local</td><td>avant le calcul à plat</td></tr>
+<tr><td class="c">PointAt(x, y)</td><td>local → monde</td><td>après le calcul</td></tr>
+<tr><td class="c">PlaneToPlane</td><td>transformation en bloc</td><td>beaucoup d'objets</td></tr>
+<tr><td class="c">Plane Coordinates</td><td>le même dans Grasshopper</td><td>aller-retour</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Repère</dt><dd>Une origine et des axes pour mesurer les positions.</dd>
+<dt>Orthonormé</dt><dd>Axes unitaires, deux à deux perpendiculaires.</dd>
+<dt>Normale</dt><dd>L'axe perpendiculaire au plan.</dd>
+<dt>Coordonnées locales</dt><dd>La position mesurée dans un plan.</dd>
+<dt>Changement de base</dt><dd>Le passage d'un repère à un autre.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · la fiche récap de la partie 4, le cours 50 pour le produit vectoriel et le cours 51 pour les matrices de transformation.</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : cours 139</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 186 · Plans et repères locaux</div>
+</section>
+</body>
+</html>

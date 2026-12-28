@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>187 · Croisements de courbes</title>
+<link href="trame.css" rel="stylesheet"/>
+</head>
+<body class="partie-4">
+<!-- ============ PAGE 1 · LE CONCEPT ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4B</b> · La géométrie algorithmique</span><b>Cours 187</b></div>
+<p class="rubrique">Le concept</p>
+<h1>Croisements de courbes</h1>
+<p class="chapeau">Deux courbes se croisent : où exactement, sur chacune, et que faire de ce point ? Lire les événements d'intersection, puis raisonner en longueur, permet de couper, tisser et entrelacer proprement.</p>
+<div class="meta">
+<span class="pastille"><b>50 min</b> de lecture et de pratique</span>
+<span class="pastille">Niveau · <b>intermédiaire</b></span>
+<span class="pastille">Prérequis · <b>54</b>, <b>140</b></span>
+<span class="pastille">Exemples · <b>Intersection, événements, longueur d'arc, tissage</b></span>
+</div>
+<div class="panneau" style="padding:5mm 6mm 3mm; margin-bottom:5mm;">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Deux familles de courbes qui se croisent : chaque croisement est un point, deux paramètres, un choix</text>
+<path d="M40 60 C 160 42, 300 78, 420 60" fill="none" stroke="#1565C0" stroke-width="2.2"></path>
+<path d="M40 94 C 160 76, 300 112, 420 94" fill="none" stroke="#1565C0" stroke-width="2.2"></path>
+<path d="M40 128 C 160 110, 300 146, 420 128" fill="none" stroke="#1565C0" stroke-width="2.2"></path>
+<path d="M40 162 C 160 144, 300 180, 420 162" fill="none" stroke="#1565C0" stroke-width="2.2"></path>
+<path d="M90 40 C 74 90, 106 130, 90 180" fill="none" stroke="#C62828" stroke-width="2.2"></path>
+<path d="M180 40 C 164 90, 196 130, 180 180" fill="none" stroke="#C62828" stroke-width="2.2"></path>
+<path d="M270 40 C 254 90, 286 130, 270 180" fill="none" stroke="#C62828" stroke-width="2.2"></path>
+<path d="M360 40 C 344 90, 376 130, 360 180" fill="none" stroke="#C62828" stroke-width="2.2"></path>
+<circle cx="90" cy="60" fill="#fff" r="5" stroke="#7B1FA2" stroke-width="1.2"></circle>
+<circle cx="180" cy="60" fill="#fff" r="5" stroke="#2B2F33" stroke-width="1.2"></circle>
+<circle cx="270" cy="60" fill="#fff" r="5" stroke="#7B1FA2" stroke-width="1.2"></circle>
+<circle cx="360" cy="60" fill="#fff" r="5" stroke="#2B2F33" stroke-width="1.2"></circle>
+<circle cx="90" cy="94" fill="#fff" r="5" stroke="#2B2F33" stroke-width="1.2"></circle>
+<circle cx="180" cy="94" fill="#fff" r="5" stroke="#7B1FA2" stroke-width="1.2"></circle>
+<circle cx="270" cy="94" fill="#fff" r="5" stroke="#2B2F33" stroke-width="1.2"></circle>
+<circle cx="360" cy="94" fill="#fff" r="5" stroke="#7B1FA2" stroke-width="1.2"></circle>
+<circle cx="90" cy="128" fill="#fff" r="5" stroke="#7B1FA2" stroke-width="1.2"></circle>
+<circle cx="180" cy="128" fill="#fff" r="5" stroke="#2B2F33" stroke-width="1.2"></circle>
+<circle cx="270" cy="128" fill="#fff" r="5" stroke="#7B1FA2" stroke-width="1.2"></circle>
+<circle cx="360" cy="128" fill="#fff" r="5" stroke="#2B2F33" stroke-width="1.2"></circle>
+<circle cx="90" cy="162" fill="#fff" r="5" stroke="#2B2F33" stroke-width="1.2"></circle>
+<circle cx="180" cy="162" fill="#fff" r="5" stroke="#7B1FA2" stroke-width="1.2"></circle>
+<circle cx="270" cy="162" fill="#fff" r="5" stroke="#2B2F33" stroke-width="1.2"></circle>
+<circle cx="360" cy="162" fill="#fff" r="5" stroke="#7B1FA2" stroke-width="1.2"></circle>
+<text fill="#7B1FA2" font-size="7.8" text-anchor="start" x="440" y="70">○ violet : bleu dessus, rouge coupé</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="start" x="440" y="90">○ noir : rouge dessus, bleu coupé</text>
+<text class="mono" fill="#2B2F33" font-size="7.8" style="font-size:7.8px" text-anchor="start" x="440" y="120">damier : (i + j) pair ou impair</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="192">Le tissage naît d'un seul calcul : où se croisent les brins, et lequel passe dessous.</text>
+</svg>
+</div>
+<div class="deuxcol">
+<div>
+<h3>L'idée en une phrase</h3>
+<p>Une intersection rend des événements (points ou recouvrements) avec un paramètre sur chaque courbe ; on convertit ces paramètres en longueurs pour mesurer et couper, puis on revient en paramètres pour découper.</p>
+<h3 style="margin-top:4mm">La situation</h3>
+<p class="situation">Tu veux tisser deux familles de courbes comme un panier. Tu coupes chaque brin autour de ses croisements avec un écart fixe en paramètre : les trous sont larges sur un brin, minuscules sur un autre, et un brin disparaît là où deux croisements sont proches. En mesurant en longueur et en bornant les coupes, chaque trou fait la même largeur.</p>
+</div>
+<div>
+<h3>À la fin, tu sais</h3>
+<ol class="objectifs">
+<li>lire le résultat d'une intersection ;</li>
+<li>passer du paramètre à la longueur ;</li>
+<li>couper un brin autour de points ;</li>
+<li>organiser un dessus-dessous.</li>
+</ol>
+</div>
+</div>
+<div class="encadre" style="margin-top:4mm">
+<span class="titre">À retenir</span>
+    Une intersection rend une liste d'événements : points ou recouvrements, chacun avec un paramètre sur A et sur B. On mesure en longueur le long de la courbe, on coupe entre deux paramètres. Croisements triés, bornes rabattues : pas de morceau vide. La parité des rangs donne un damier dessus-dessous.
+  </div>
+<div class="folio">1</div>
+<div class="pied">Cours 187 · Croisements de courbes</div>
+</section>
+<!-- ============ PAGE 2 · LES ÉVÉNEMENTS ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4B</b> · La géométrie algorithmique</span><b>Cours 187</b></div>
+<p class="rubrique">Schéma 1 · Les événements</p>
+<h2>Lire une intersection</h2>
+<p style="max-width:165mm">Une intersection de courbes ne rend pas un point mais une liste d'événements. Chacun est soit un point de croisement, soit un recouvrement (un tronçon commun), et porte un paramètre sur chaque courbe. La liste peut être vide.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Une intersection rend une liste d'événements : des points, ou des tronçons communs</text>
+<path d="M40 150 C 100 40, 180 40, 240 150" fill="none" stroke="#1565C0" stroke-width="1.6"></path>
+<line stroke="#C62828" stroke-width="1.6" x1="30" x2="250" y1="110" y2="110"></line>
+<circle cx="66" cy="110" fill="#7B1FA2" r="4"></circle>
+<circle cx="214" cy="110" fill="#7B1FA2" r="4"></circle>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="140" y="176">deux événements « point »</text>
+<path d="M330 150 L 390 90 L 500 90 L 560 150" fill="none" stroke="#1565C0" stroke-width="1.6"></path>
+<path d="M330 60 L 390 90 L 500 90 L 560 60" fill="none" stroke="#C62828" stroke-dasharray="5 3" stroke-width="1.6"></path>
+<line opacity=".55" stroke="#7B1FA2" stroke-width="4" x1="390" x2="500" y1="90" y2="90"></line>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="445" y="176">un événement « recouvrement »</text>
+<text fill="#7B1FA2" font-size="7.4" text-anchor="middle" x="445" y="80">tronçon commun</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="192">Chaque événement donne un paramètre sur A et un sur B, à la tolérance près.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · RhinoCommon</span>var ev = Intersection.CurveCurve(a, b, tol, tol);
+if (ev == null) return;
+foreach (var e in ev) {
+    if (e.IsOverlap) continue;   // tronçon commun
+    double ta = e.ParameterA, tb = e.ParameterB;
+    Point3d p = e.PointA;
+}</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>La tolérance</h3>
+<p>Deux courbes plus proches que la tolérance sont considérées comme se touchant. On prend celle du document plutôt qu'une valeur inventée.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Dans Grasshopper</h3>
+<p>Curve | Curve rend les points de croisement et le paramètre de chacun sur les deux courbes.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Prendre le premier événement comme « le » croisement. Deux courbes peuvent se croiser plusieurs fois, ou se recouvrir sur un tronçon.
+  </div>
+<div class="folio">2</div>
+<div class="pied">Cours 187 · Croisements de courbes</div>
+</section>
+<!-- ============ PAGE 3 · PARAMÈTRE ET LONGUEUR ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4B</b> · La géométrie algorithmique</span><b>Cours 187</b></div>
+<p class="rubrique">Schéma 2 · Paramètre et longueur</p>
+<h2>Mesurer le long du brin</h2>
+<p style="max-width:165mm">Le paramètre d'un croisement repère sa position sur la courbe, mais pas sa distance au début. Pour des écarts réguliers, on convertit en longueur (la longueur du début au paramètre), on calcule, puis on revient en paramètres pour couper.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Du paramètre à la longueur, et retour : on mesure les écarts en longueur, pas en paramètre</text>
+<rect fill="#fff" height="56" rx="6" stroke="#1565C0" stroke-width="1.2" width="130" x="40" y="66"></rect>
+<text fill="#1565C0" font-size="9" font-weight="700" text-anchor="middle" x="105" y="90">Paramètre tA</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="105" y="108">rendu par l'événement</text>
+<rect fill="#fff" height="56" rx="6" stroke="#2E7D32" stroke-width="1.2" width="130" x="240" y="66"></rect>
+<text fill="#2E7D32" font-size="9" font-weight="700" text-anchor="middle" x="305" y="90">Longueur s</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="305" y="108">mesurée depuis le début</text>
+<rect fill="#fff" height="56" rx="6" stroke="#C62828" stroke-width="1.2" width="130" x="440" y="66"></rect>
+<text fill="#C62828" font-size="9" font-weight="700" text-anchor="middle" x="505" y="90">Paramètres t0, t1</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="middle" x="505" y="108">bornes du morceau</text>
+<line stroke="#6B7378" stroke-width="1.3" x1="174" x2="236" y1="94" y2="94"></line><polygon fill="#6B7378" points="236,94 229.6,96.7 229.6,91.3"></polygon>
+<text fill="#6B7378" font-size="7" text-anchor="middle" x="205" y="58">longueur de [début ; tA]</text>
+<line stroke="#6B7378" stroke-width="1.3" x1="374" x2="436" y1="94" y2="94"></line><polygon fill="#6B7378" points="436,94 429.6,96.7 429.6,91.3"></polygon>
+<text fill="#6B7378" font-size="7" text-anchor="middle" x="405" y="58">s ± écart / 2 → t</text>
+<text fill="#2B2F33" font-size="7.8" text-anchor="middle" x="300" y="152">La longueur est une mesure physique : un écart de 4 mm reste de 4 mm partout sur le brin.</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="182">Un écart en paramètre serait large ici, étroit là : le paramètre n'est pas la longueur.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · aller-retour</span>Interval debut = new Interval(c.Domain.Min, ta);
+double s = c.GetLength(debut);       // longueur
+double s0 = s - ecart / 2, s1 = s + ecart / 2;
+c.LengthParameter(s0, out double t0);
+c.LengthParameter(s1, out double t1);</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Pourquoi la longueur</h3>
+<p>Le paramètre n'avance pas au même rythme que la longueur : un écart fixe en paramètre donne des trous inégaux (cours 185).</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Les bornes</h3>
+<p>Une longueur négative ou supérieure à la longueur totale n'a pas de paramètre : on la rabat dans [0 ; longueur] avant de convertir.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Couper de ta − 0,5 à ta + 0,5 en paramètre : sur un brin, le trou fait 2 mm, sur un autre 30 mm.
+  </div>
+<div class="folio">3</div>
+<div class="pied">Cours 187 · Croisements de courbes</div>
+</section>
+<!-- ============ PAGE 4 · COUPER ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4B</b> · La géométrie algorithmique</span><b>Cours 187</b></div>
+<p class="rubrique">Schéma 3 · Couper</p>
+<h2>Retirer un morceau autour de chaque croisement</h2>
+<p style="max-width:165mm">On trie les croisements le long du brin, puis on avance du début à la fin : chaque croisement ferme le morceau en cours un demi-écart avant lui et en ouvre un autre un demi-écart après. Le dernier morceau va jusqu'à la fin.</p>
+<div class="panneau" style="padding:4mm 5mm 3mm; margin-top:3mm">
+<svg viewbox="0 0 600 196" width="100%">
+<rect fill="#EFE9E1" height="196" width="600" x="0" y="0"></rect>
+<text fill="#1F5F7A" font-size="10" font-weight="700" text-anchor="start" x="16" y="22">Couper un brin : retirer un morceau centré sur chaque croisement où il passe dessous</text>
+<line stroke="#6B7378" stroke-dasharray="3 3" stroke-width="1" x1="40" x2="560" y1="90" y2="90"></line>
+<line stroke="#C62828" stroke-width="3" x1="40" x2="152" y1="90" y2="90"></line>
+<line stroke="#C62828" stroke-width="3" x1="188" x2="332" y1="90" y2="90"></line>
+<line stroke="#C62828" stroke-width="3" x1="368" x2="560" y1="90" y2="90"></line>
+<line stroke="#1565C0" stroke-width="3" x1="170" x2="170" y1="50" y2="130"></line>
+<line stroke="#7B1FA2" stroke-width="1" x1="152" x2="188" y1="104" y2="104"></line>
+<text fill="#7B1FA2" font-size="7.2" text-anchor="start" x="194" y="108">écart</text>
+<line stroke="#1565C0" stroke-width="3" x1="350" x2="350" y1="50" y2="130"></line>
+<line stroke="#7B1FA2" stroke-width="1" x1="332" x2="368" y1="104" y2="104"></line>
+<text fill="#7B1FA2" font-size="7.2" text-anchor="start" x="374" y="108">écart</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="40" y="150">from = 0</text>
+<text class="mono" fill="#2B2F33" font-size="7.6" style="font-size:7.6px" text-anchor="start" x="150" y="150">to = s − écart/2 ; from = s + écart/2</text>
+<text fill="#2B2F33" font-size="7.6" text-anchor="start" x="430" y="150">dernier morceau jusqu'à la fin</text>
+<text fill="#7B1FA2" font-size="7.8" font-weight="700" text-anchor="middle" x="300" y="186">Croisements triés, bornes rabattues dans [0 ; longueur] : aucun morceau vide ni à l'envers.</text>
+</svg>
+</div>
+<div class="boite apres" style="margin-top:4mm"><span class="etiq">Exemple autonome · découpe</span>double from = 0, total = c.GetLength();
+foreach (double s in croisements.OrderBy(x =&gt; x)) {
+    double to = Math.Max(from, s - ecart / 2);
+    if (to - from &gt; eps) garder.Add((from, to));
+    from = Math.Min(total, s + ecart / 2);
+}
+if (total - from &gt; eps) garder.Add((from, total));</div>
+<div class="deuxcol" style="margin-top:4mm">
+<div style="font-size:8.6pt">
+<h3>Croisements voisins</h3>
+<p>Deux croisements plus proches que l'écart se fondent en un seul trou : le Max et le Min empêchent un morceau à l'envers.</p>
+</div>
+<div style="font-size:8.6pt">
+<h3>Dessus, dessous</h3>
+<p>Pour tisser, on ne coupe à chaque croisement qu'un des deux brins ; la parité de i + j décide lequel, en damier.</p>
+</div>
+</div>
+<div class="encadre piege" style="position:absolute; left:16mm; right:16mm; bottom:20mm;">
+<span class="titre">Piège courant</span>
+    Ne pas trier les croisements : les morceaux se chevauchent ou partent à l'envers, et la courbe découpée devient incohérente.
+  </div>
+<div class="folio">4</div>
+<div class="pied">Cours 187 · Croisements de courbes</div>
+</section>
+<!-- ============ PAGE 5 · MISE EN PRATIQUE ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4B</b> · La géométrie algorithmique</span><b>Cours 187</b></div>
+<p class="rubrique">Mise en pratique</p>
+<h2>Un tissage de deux familles de courbes</h2>
+<p style="max-width:165mm; font-size:9pt">Tu tisses deux familles de courbes ondulées en coupant, à chaque croisement, le brin qui passe dessous.</p>
+<div class="deuxcol" style="grid-template-columns: 1.25fr 1fr; margin-top:3mm">
+<div>
+<h3>Exercice guidé</h3>
+<ol class="etapes">
+<li>Dessine quatre courbes ondulées dans un sens et quatre dans l'autre, qui se croisent toutes.</li>
+<li>Dans Grasshopper, calcule les croisements de chaque paire et garde les événements de type point.</li>
+<li>Convertis chaque paramètre de croisement en longueur le long de la courbe concernée.</li>
+<li>Pour chaque croisement, choisis le brin coupé selon la parité de la somme des rangs.</li>
+<li>Coupe chaque brin en retirant un morceau de 4 mm centré sur chacun de ses croisements « dessous ».</li>
+<li>Mesure la largeur de plusieurs trous, puis rapproche deux courbes pour tester les croisements voisins.</li>
+</ol>
+</div>
+<div>
+<div class="encadre resultat">
+<span class="titre">Résultat attendu</span>
+        Les brins alternent <b>dessus et dessous</b> en damier, et chaque trou mesure <b>la même largeur</b> le long du brin, quelle que soit sa paramétrisation. Les croisements trop proches donnent un seul trou, sans morceau vide.
+      </div>
+<div class="encadre defi" style="margin-top:4mm">
+<span class="titre">Défi</span>
+        Deux de tes brins se recouvrent sur quelques centimètres au lieu de se croiser. Explique ce que donne l'intersection et comment le traiter.
+      </div>
+</div>
+</div>
+<p class="rubrique" style="margin-top:5mm">Dans tes projets</p>
+<p style="font-size:8.8pt; margin-bottom:2mm">Cuttlefish tisse deux familles de courbes : intersections, points seulement, damier dessus-dessous, positions converties en longueur, puis découpe bornée.</p>
+<div class="code-zone">
+<div class="code">
+<div class="l"><span class="cm">cuttlefish/Weave.cs</span></div>
+<div class="l k1"><span class="n">73</span>var events = Intersection.CurveCurve(a[i], …);<span class="rep r1">1</span></div>
+<div class="l k1"><span class="n">75</span>foreach (var e in events.Where(e =&gt; e.IsPoint))<span class="rep r1">1</span></div>
+<div class="l k2"><span class="n">78</span>if ((i + j) % 2 == 0)<span class="rep r2">2</span></div>
+<div class="l k2"><span class="n">79</span>…GetLength(new Interval(…, e.ParameterB)));<span class="rep r2">2</span></div>
+<div class="l k3"><span class="n">105</span>double to = Math.Max(from, s - gap / 2);<span class="rep r3">3</span></div>
+<div class="l k3"><span class="n">115</span>…strand.LengthParameter(from, out double t0)…<span class="rep r3">3</span></div>
+</div>
+<ul class="notes">
+<li><span class="rep r1">1</span><b>Les événements</b>Points seulement.</li>
+<li><span class="rep r2">2</span><b>Le damier</b>Parité, puis longueur.</li>
+<li><span class="rep r3">3</span><b>La découpe</b>Bornée, en paramètres.</li>
+</ul>
+</div>
+<p class="rubrique" style="margin-top:6mm">Vérifie ton travail</p>
+<ul style="list-style:none; padding:0; margin:0; font-size:8.8pt; line-height:1.45">
+<li style="margin-bottom:1.6mm">☐ Seuls les événements « point » sont utilisés.</li>
+<li style="margin-bottom:1.6mm">☐ Les écarts sont exprimés en longueur.</li>
+<li style="margin-bottom:1.6mm">☐ Les croisements sont triés le long du brin.</li>
+<li style="margin-bottom:1.6mm">☐ Aucun morceau de longueur nulle n'est produit.</li>
+</ul>
+<div class="folio">5</div>
+<div class="pied">Cours 187 · Croisements de courbes</div>
+</section>
+
+
+<!-- ============ PAGE 6 · REPÈRES ============ -->
+<section class="page">
+<div class="entete"><span>Bibliothèque de cours · <b>Chapitre 4B</b> · La géométrie algorithmique</span><b>Cours 187</b></div><p class="rubrique">Repères</p><h2>Aide-mémoire et glossaire</h2>
+
+
+
+
+<p class="rubrique" style="">En résumé</p>
+<div class="encadre" style="font-size:8.6pt">Une intersection de courbes rend une liste d'événements, points ou recouvrements, chacun avec un paramètre sur chaque courbe ; elle peut être vide. On convertit le paramètre en longueur pour mesurer des écarts réguliers, puis on revient en paramètres pour couper. On trie les croisements, on borne chaque coupe et on écarte les morceaux vides. La parité des rangs organise un dessus-dessous en damier.</div>
+<p class="rubrique" style="margin-top:4mm">Le défi, une solution</p>
+<p style="font-size:8.4pt; line-height:1.45">L'intersection rend un événement de recouvrement, avec un intervalle de paramètres sur chaque courbe, et non un point. On le traite à part : soit on l'ignore et on signale le cas, soit on coupe le brin « dessous » sur tout l'intervalle recouvert, élargi d'un demi-écart de chaque côté.</p>
+<p class="rubrique" style="margin-top:4mm">Aide-mémoire</p>
+<table class="aide">
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Quand</th></tr></thead>
+<tbody>
+<tr><td class="c">CurveCurve(a, b, tol, tol)</td><td>intersection de courbes</td><td>trouver les croisements</td></tr>
+<tr><td class="c">IsPoint / IsOverlap</td><td>type d'événement</td><td>trier les cas</td></tr>
+<tr><td class="c">ParameterA / B</td><td>paramètre sur chaque courbe</td><td>situer le croisement</td></tr>
+<tr><td class="c">GetLength(intervalle)</td><td>paramètre → longueur</td><td>mesurer le long du brin</td></tr>
+<tr><td class="c">LengthParameter(s)</td><td>longueur → paramètre</td><td>avant de couper</td></tr>
+<tr><td class="c">Curve | Curve</td><td>le même dans Grasshopper</td><td>points et paramètres</td></tr>
+</tbody>
+</table>
+<p class="rubrique" style="margin-top:4mm">Glossaire</p>
+<dl class="glossaire">
+<dt>Événement</dt><dd>Un résultat d'intersection : point ou recouvrement.</dd>
+<dt>Recouvrement</dt><dd>Un tronçon commun à deux courbes.</dd>
+<dt>Tolérance</dt><dd>La distance sous laquelle deux courbes se touchent.</dd>
+<dt>Brin</dt><dd>Une courbe d'un tissage.</dd>
+<dt>Damier</dt><dd>Une alternance réglée par la parité des rangs.</dd>
+</dl>
+<p class="plusloin" style="margin-top:3mm"><b>Pour aller plus loin</b> · la fiche récap de la partie 4, le cours 185 pour la différence entre paramètre et longueur, et le cours 140 pour compter les croisements.</p>
+<div style="position:absolute; left:16mm; right:16mm; bottom:20mm; border-top:.3mm solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; font-size:8.6pt;">
+<span>Cours terminé le ____ / ____ / ________</span><span>Suite : cours 17</span>
+</div>
+<div class="folio">6</div>
+<div class="pied">Cours 187 · Croisements de courbes</div>
+</section>
+</body>
+</html>
